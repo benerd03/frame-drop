@@ -1,3 +1,26 @@
+import math
+
+
+def fire_at_nearest(scene, x, y, count, max_range, kind, speed, damage, pierce):
+    """(x, y)에서 max_range 안의 가까운 적 count마리에게 1발씩 쏜다. 쏜 발 수를 돌려준다.
+
+    사거리 안의 적이 count보다 적으면 있는 적에게만 쏜다.
+    """
+    enemies = scene.enemies
+    targets = enemies.find_k_nearest(x, y, count, max_range)
+    for i in targets:
+        dx = enemies.x[i] - x
+        dy = enemies.y[i] - y
+        d = math.hypot(dx, dy)
+        if d > 1e-6:
+            dx /= d
+            dy /= d
+        else:
+            dx, dy = 1.0, 0.0
+        scene.projectiles.spawn(kind, x, y, dx * speed, dy * speed, damage, pierce)
+    return len(targets)
+
+
 class Skill:
     """자동 발동 스킬. Lv1~Lv5."""
 
@@ -13,6 +36,20 @@ class Skill:
 
     def level_up(self):
         self.level = min(self.level + 1, self.max_level)
+
+    def tick_ready(self, dt):
+        """쿨타임을 dt만큼 줄이고, 지금 발동할 수 있으면 True.
+
+        발동하면 호출한 쪽이 timer += 쿨타임을 한다. 발동 못 하면 timer는 0에 머물러
+        조건이 맞는 즉시 발동한다. 0.7초 쿨이면 정확히 42스텝마다 발동한다.
+        """
+        if self.timer > 0:
+            self.timer -= dt
+        if self.timer > 1e-9:
+            return False
+        if self.timer < 0:
+            self.timer = 0.0 if self.timer > -1e-9 else self.timer
+        return True
 
     def update(self, dt, scene):
         raise NotImplementedError

@@ -42,9 +42,15 @@ SPAWN_MARGIN_MIN = 50        # 화면 가장자리 바깥 띠(px)
 SPAWN_MARGIN_MAX = 100
 RELOCATE_DISTANCE = 1500.0   # 이 거리 이상 멀어지면 점대칭 위치로 재배치
 
-# ── 스킬: 패킷 샷 Lv1 ────────────────────────────────
-PACKET_COOLDOWN = 1.0
-PACKET_DAMAGE = 10
+# ── 스킬: 패킷 샷 ────────────────────────────────────
+# 레벨별 (발 수, 피해, pierce=명중 가능한 적 수, 쿨타임). 관통 1회 = pierce 2
+PACKET_LEVELS = {
+    1: (1, 10, 1, 1.0),
+    2: (2, 10, 1, 1.0),
+    3: (2, 15, 1, 1.0),
+    4: (2, 15, 2, 1.0),
+    5: (3, 15, 2, 0.7),
+}
 PACKET_SPEED = 500.0
 PACKET_LIFETIME = 1.5
 PACKET_RANGE = PACKET_SPEED * PACKET_LIFETIME   # 750 px

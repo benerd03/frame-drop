@@ -111,3 +111,11 @@
 - 결과: pytest 13개 통과(경험치 3, 증강 규칙 8, 결정성 2 — 결정성은 30초·첫 선택지 자동 선택으로 확장). 시드 42로 원을 그리며 피하면 119.8초에 Lv4. --dev 없이 F5는 무시, --dev면 레벨업 창이 뜨고 simulating=False. 이 단위에서는 패킷 샷 레벨만 오르고 효과는 U2에서 반영. 바뀐 파일 config.py, entities/pickup.py, entities/player.py, systems/experience.py, systems/augment.py, skills/__init__.py, skills/base.py, skills/packet_shot.py, passives/__init__.py, passives/base.py, engine/pool_list.py, engine/render_pygame.py, core/scene.py, core/game.py, main.py, ui/levelup_menu.py, ui/hud.py, ui/screens.py, tests/test_xp.py, tests/test_augment.py, tests/test_determinism.py
 - 막힌 점/실패: 없음
 - 내 판단: (작성 필요)
+
+## 2026-11-30 21:43 · M2 U2: 패킷 샷 Lv1~5
+- 단계: 구현
+- 요청(프롬프트 요약): M2 계획 U2 진행 (작업 순서 "… → 패킷 샷 Lv1~5 → …")
+- 한 일: config.PACKET_LEVELS 표(발 수·피해·pierce·쿨타임)로 Lv2 2발, Lv3 피해 15, Lv4 관통 1회, Lv5 3발·쿨 0.7초 반영. EnemyPool에 uid 열과 find_k_nearest, ProjectilePool에 last_hit 열을 추가해 관통탄이 같은 적을 두 번 맞히지 않게 함. 조준·발사를 skills/base.py의 fire_at_nearest, 쿨타임을 Skill.tick_ready로 올려 드론과 같이 쓰게 함
+- 결과: pytest 13개 통과. Lv5에서 사거리 안 적이 1마리면 1발, 4마리면 3발(피해 15). 발사 간격 Lv1 60스텝, Lv5 42스텝(=0.7초). 일직선 두 적(HP 100)에 pierce 2 탄 1발 → 둘 다 85. 바뀐 파일 config.py, engine/pool_list.py, engine/collision_v1.py, skills/base.py, skills/packet_shot.py
+- 막힌 점/실패: 처음 구현은 쿨타임을 발사 판정 전에 줄여서 첫 간격이 41스텝(0.683초)이 됨. tick_ready로 "0에서 대기, 발사 후 쿨타임 더하기"로 고쳐 42스텝으로 맞춤
+- 내 판단: (작성 필요)

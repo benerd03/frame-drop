@@ -34,10 +34,13 @@ def separate_enemies(pool):
 
 
 def projectiles_vs_enemies(ppool, epool):
-    """투사체마다 모든 적과 겹침을 검사해 피해를 준다. 명중할 때마다 pierce를 1 줄인다."""
-    pxs, pys, prs, dmgs, pierce, life = (ppool.x, ppool.y, ppool.radius,
-                                         ppool.damage, ppool.pierce, ppool.life)
-    exs, eys, ers, hps = epool.x, epool.y, epool.radius, epool.hp
+    """투사체마다 모든 적과 겹침을 검사해 피해를 준다. 명중할 때마다 pierce를 1 줄인다.
+
+    관통탄은 직전에 맞힌 적(uid)을 다시 맞히지 않는다.
+    """
+    pxs, pys, prs, dmgs, pierce, life, last = (ppool.x, ppool.y, ppool.radius, ppool.damage,
+                                               ppool.pierce, ppool.life, ppool.last_hit)
+    exs, eys, ers, hps, uids = epool.x, epool.y, epool.radius, epool.hp, epool.uid
     n_enemies = len(exs)
     for p in range(len(pxs)):
         if pierce[p] <= 0 or life[p] <= 0:
@@ -46,7 +49,7 @@ def projectiles_vs_enemies(ppool, epool):
         y = pys[p]
         r = prs[p]
         for e in range(n_enemies):
-            if hps[e] <= 0:
+            if hps[e] <= 0 or uids[e] == last[p]:
                 continue
             dx = exs[e] - x
             dy = eys[e] - y
@@ -54,6 +57,7 @@ def projectiles_vs_enemies(ppool, epool):
             if dx * dx + dy * dy < rr * rr:
                 hps[e] -= dmgs[p]
                 pierce[p] -= 1
+                last[p] = uids[e]
                 if pierce[p] <= 0:
                     break
 
