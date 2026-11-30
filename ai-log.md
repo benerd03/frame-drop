@@ -55,3 +55,11 @@
 - 결과: 화면 없는 모드(SDL dummy)로 3초 실행 시 시뮬레이션 181스텝, 1.5초 동안 오른쪽 이동 거리 약 300 px(200 px/초와 일치). --version v2는 인자 오류로 거부됨. 바뀐 파일 main.py, core/game.py, core/scene.py, core/camera.py, entities/base.py, entities/player.py, engine/__init__.py, engine/render_pygame.py, ui/screens.py
 - 막힌 점/실패: 없음
 - 내 판단: (작성 필요)
+
+## 2026-11-30 21:24 · M1 3단계: 슬라임 스폰·추적·밀어내기와 리스트 EnemyPool
+- 단계: 구현
+- 요청(프롬프트 요약): M1 계획 3단계 진행
+- 한 일: Enemy·GlitchSlime을 수치 정의만 하는 클래스로 두고, EnemyPool(v1)을 열마다 리스트 하나로 저장하며 swap-remove로 삭제하게 만듦. Spawner(초당 2마리, 30초마다 +1, 화면 밖 50~100 px 띠)와 직선 추적 이동, 모든 쌍을 검사하는 밀어내기(겹친 거리의 절반씩, 한 스텝 1회), 적 렌더링 작성
+- 결과: 시드 42로 가만히 600스텝 실행 시 적 19마리, 두 적 사이 최대 겹침 0.4 px(한 스텝 1회 밀어내기라 약간 남음). 화면 없는 모드로 12초 실행 시 적 24마리. 바뀐 파일 entities/enemies.py, engine/pool_list.py, engine/movement_py.py, engine/collision_v1.py, systems/spawner.py, engine/__init__.py, core/scene.py, engine/render_pygame.py
+- 막힌 점/실패: 없음
+- 내 판단: (작성 필요)

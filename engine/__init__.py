@@ -14,9 +14,15 @@ def load_engine(version="v1"):
         raise ValueError(f"아직 구현하지 않은 버전: {version} (지원: {SUPPORTED_VERSIONS})")
 
     if version == "v1":
+        from engine import pool_list as pool
+        from engine import movement_py as movement
+        from engine import collision_v1 as collision
         from engine import render_pygame as render
 
     return SimpleNamespace(
         name=version,
+        EnemyPool=pool.EnemyPool,
+        move_enemies=movement.move_enemies,
+        separate_enemies=collision.separate_enemies,
         Renderer=render.Renderer,
     )

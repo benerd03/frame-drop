@@ -4,7 +4,9 @@ import random
 import pygame
 
 from core.camera import Camera
+from entities.enemies import ENEMY_TYPES
 from entities.player import Player
+from systems.spawner import Spawner
 from ui import screens
 
 
@@ -35,6 +37,8 @@ class PlayScene(Scene):
         self.rng = random.Random(seed)
         self.player = Player()
         self.camera = Camera()
+        self.enemies = engine.EnemyPool(ENEMY_TYPES)
+        self.spawner = Spawner(self.rng)
         self.elapsed = 0.0      # 게임 시간(초). 일시정지 중에는 멈춤
         self.frame = 0          # 진행한 시뮬레이션 스텝 수
         self.paused = False
@@ -49,8 +53,15 @@ class PlayScene(Scene):
 
     def step(self, dt, move=(0, 0)):
         """고정 dt 한 스텝. move는 (dx, dy) 입력 방향."""
-        self.player.move(move[0], move[1], dt)
-        self.player.update_timers(dt)
+        eng = self.engine
+        player = self.player
+        player.move(move[0], move[1], dt)
+
+        self.spawner.update(dt, self.elapsed, self.enemies, player.x, player.y)
+        eng.move_enemies(self.enemies, player.x, player.y, dt)
+        eng.separate_enemies(self.enemies)
+
+        player.update_timers(dt)
         self.camera.follow(self.player.x, self.player.y)
         self.elapsed += dt
         self.frame += 1
