@@ -1,6 +1,7 @@
 """방화벽: 피해를 막는 실드. 막을 수 있는 칸은 재생 주기마다 한 칸씩 다시 찬다.
 
 - 얻는 순간 가득 차 있고, 가득 차 있는 동안에는 재생 타이머가 멈춘다.
+- Lv3에서 막는 횟수가 늘면 늘어난 칸은 레벨업 즉시 채운다.
 - 막을 때도 0.5초 무적. Lv5는 막을 때 반경 100 px 안의 적을 바깥쪽으로 150 px 밀어낸다.
 - 재생 주기에는 오버클럭 배율을 곱한다.
 """
@@ -27,6 +28,12 @@ class Firewall(Skill):
     def stats(self):
         """(막는 횟수, 재생 주기, 넉백 여부)"""
         return config.FIREWALL_LEVELS[self.level]
+
+    def level_up(self):
+        """막는 횟수가 늘면 늘어난 칸은 즉시 채운다 (GDD v1.7)."""
+        old_max = self.stats[0]
+        super().level_up()
+        self.charges += max(0, self.stats[0] - old_max)
 
     def update(self, dt, scene):
         max_charges, period, _ = self.stats
