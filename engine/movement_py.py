@@ -39,3 +39,21 @@ def relocate_far_enemies(pool, px, py, distance):
         if dx * dx + dy * dy >= limit:
             xs[i] = px - dx
             ys[i] = py - dy
+
+
+def knockback(pool, x, y, radius, distance):
+    """(x, y)에서 radius 안에 중심이 있는 적을 바깥쪽으로 distance만큼 밀어낸다(방화벽 Lv5)."""
+    xs, ys = pool.x, pool.y
+    r2 = radius * radius
+    for i in range(len(xs)):
+        dx = xs[i] - x
+        dy = ys[i] - y
+        d2 = dx * dx + dy * dy
+        if d2 > r2:
+            continue
+        if d2 > 0.0:
+            d = math.sqrt(d2)
+            xs[i] += dx / d * distance
+            ys[i] += dy / d * distance
+        else:
+            xs[i] += distance

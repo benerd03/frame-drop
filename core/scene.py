@@ -108,6 +108,17 @@ class PlayScene(Scene):
         """패시브를 얻거나 레벨업했을 때 능력치를 다시 계산한다."""
         self.player.apply_passives(self.passives)
 
+    # ── 피해 ──────────────────────────────────────────
+    def hit_player(self, damage):
+        """플레이어가 받는 모든 피해의 입구. 무적이면 무시, 방화벽 실드가 있으면 먼저 막는다."""
+        player = self.player
+        if damage <= 0 or player.invuln > 0 or not player.alive:
+            return
+        for skill in self.skills:
+            if skill.key == "firewall" and skill.block(self):
+                return
+        player.take_damage(damage)
+
     # ── 시뮬레이션 ────────────────────────────────────
     def step(self, dt, move=(0, 0)):
         """고정 dt 한 스텝. move는 (dx, dy) 입력 방향."""
@@ -129,7 +140,7 @@ class PlayScene(Scene):
         eng.projectiles_vs_enemies(projectiles, enemies)
 
         # 여러 마리가 동시에 닿아도 무적 0.5초 동안 한 번만 피해를 받는다.
-        player.take_damage(eng.enemies_vs_player(enemies, player.x, player.y, player.radius))
+        self.hit_player(eng.enemies_vs_player(enemies, player.x, player.y, player.radius))
 
         for x, y, kind in enemies.remove_dead():
             self.kills += 1

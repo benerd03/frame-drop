@@ -26,6 +26,7 @@ def load_engine(version="v1"):
         move_enemies=movement.move_enemies,
         move_projectiles=movement.move_projectiles,
         relocate_far_enemies=movement.relocate_far_enemies,
+        knockback=movement.knockback,
         separate_enemies=collision.separate_enemies,
         projectiles_vs_enemies=collision.projectiles_vs_enemies,
         damage_in_radius=collision.damage_in_radius,

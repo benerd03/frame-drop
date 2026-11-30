@@ -81,6 +81,19 @@ HACK_LEVELS = {
 HACK_TICK = 0.5              # 피해 간격(초). 초당 5 = 0.5초마다 2.5
 COLOR_HACK = (90, 200, 120)
 
+# ── 스킬: 방화벽 ─────────────────────────────────────
+# 레벨별 (막는 횟수, 재생 주기, Lv5 넉백 여부). 재생 주기에는 오버클럭 적용
+FIREWALL_LEVELS = {
+    1: (1, 10.0, False),
+    2: (1, 8.0, False),
+    3: (2, 8.0, False),
+    4: (2, 6.0, False),
+    5: (2, 6.0, True),
+}
+FIREWALL_KNOCKBACK_RADIUS = 100.0
+FIREWALL_KNOCKBACK_DISTANCE = 150.0
+COLOR_SHIELD = (110, 200, 255)
+
 DRONE_ORBIT_RADIUS = 60.0
 DRONE_ORBIT_SPEED = 1.0      # 초당 바퀴 수
 DRONE_RADIUS = 6

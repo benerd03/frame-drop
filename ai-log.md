@@ -143,3 +143,11 @@
 - 결과: pytest 14개 통과. 슬라임 속도가 범위 안에서 Lv1 49.0, Lv3 38.5, Lv5 28.0 px/초, 범위 밖 70.0. Lv4 2초 동안 1·31·61·91스텝에 2.5씩(HP 100 → 90). 보스 감속 절반 규칙은 보스가 생기는 M3로 미룸. 바뀐 파일 config.py, skills/hack.py, skills/__init__.py, engine/movement_py.py, engine/collision_v1.py, engine/__init__.py, core/scene.py
 - 막힌 점/실패: 없음. 해킹 피해 간격 0.5초는 쿨타임이 아니라고 보고 오버클럭을 적용하지 않음(GDD에 명시 없음, 확인 필요)
 - 내 판단: (작성 필요)
+
+## 2026-11-30 21:47 · M2 U6: 방화벽과 M2 정리
+- 단계: 구현
+- 요청(프롬프트 요약): M2 계획 U6 진행 (작업 순서 "… → 방화벽"), 이어서 진행 상황 정리
+- 한 일: skills/firewall.py의 Firewall(config.FIREWALL_LEVELS: 1/1/2/2/2칸, 재생 10/8/8/6/6초 × 오버클럭, Lv5 넉백)을 SKILL_TYPES에 등록. 플레이어가 받는 모든 피해를 PlayScene.hit_player로 모아 무적이면 무시하고 실드가 있으면 먼저 막게 함(막을 때도 0.5초 무적). movement_py.knockback 추가. 플레이어 주위에 남은 칸 수만큼 실드 고리 표시. progress.md에 M2 결과와 확인 필요 항목 정리
+- 결과: pytest 14개 통과. Lv1 실드가 피해 1회를 막고(HP 100 유지, 무적 0.5), 600스텝(10초) 뒤 재생. Lv3 두 칸이 480·960스텝에 재생. Lv4 + 오버클럭 Lv5 재생 238스텝(계산값 237.3). Lv5 넉백으로 50·80 px 거리 적이 200·230 px로, 300 px 적은 그대로. --dev로 5초마다 레벨업시킨 3분 시뮬레이션에서 스킬 4종 Lv5, 1스텝 평균 1.02 ms. 바뀐 파일 config.py, skills/firewall.py, skills/__init__.py, engine/movement_py.py, engine/__init__.py, core/scene.py, docs/progress.md
+- 막힌 점/실패: 없음. Lv3에서 늘어난 두 번째 칸을 재생 주기로 채우게 정함(GDD에 명시 없음, 확인 필요)
+- 내 판단: (작성 필요)
