@@ -18,6 +18,12 @@ def format_time(seconds):
 
 def draw_hud(screen, scene):
     _draw_hp_bar(screen, scene.player)
+    _draw_time(screen, scene.elapsed)
+
+
+def _draw_time(screen, elapsed):
+    surf = font(40).render(format_time(elapsed), True, config.COLOR_TEXT)
+    screen.blit(surf, surf.get_rect(midtop=(screen.get_width() // 2, 24)))
 
 
 def _draw_hp_bar(screen, player):

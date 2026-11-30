@@ -14,6 +14,14 @@ class Renderer:
         self._draw_grid(ox, oy)
         self._draw_enemies(scene.enemies, ox, oy)
         self._draw_player(scene.player, ox, oy)
+        self._draw_projectiles(scene.projectiles, ox, oy)
+
+    def _draw_projectiles(self, pool, ox, oy):
+        circle = pygame.draw.circle
+        screen = self.screen
+        colors = [t.color for t in pool.types]
+        for x, y, r, k in zip(pool.x, pool.y, pool.radius, pool.kind):
+            circle(screen, colors[k], (x + ox, y + oy), r)
 
     def _draw_enemies(self, pool, ox, oy):
         circle = pygame.draw.circle

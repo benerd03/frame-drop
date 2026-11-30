@@ -71,3 +71,11 @@
 - 결과: 시드 42로 가만히 서 있으면 16.6초에 사망, 피격 20회, 피격 간격 최소 30스텝(=0.5초). R 입력 시 HP 100, 경과 0초인 새 PlayScene 생성 확인. 바뀐 파일 engine/collision_v1.py, engine/__init__.py, entities/player.py, core/scene.py, ui/hud.py, ui/screens.py
 - 막힌 점/실패: 처음엔 무적 시간이 0.5 − 30×(1/60)의 부동소수점 오차로 남아 피격 간격이 31스텝이 됨. 1e-9 미만이면 0으로 맞춰 30스텝으로 고침
 - 내 판단: (작성 필요)
+
+## 2026-11-30 21:45 · M1 5단계: 패킷 샷, 투사체 충돌, 재배치, 경과 시간 HUD
+- 단계: 구현
+- 요청(프롬프트 요약): M1 계획 5단계 진행. 조준은 "사거리 750px(탄속×수명) 안의 가장 가까운 적", 재배치는 M1에 포함
+- 한 일: ProjectilePool(v1, 열마다 리스트), PacketBullet 종류, Skill·PacketShot Lv1(1초마다 사거리 안 가장 가까운 적에게 피해 10, 적이 없으면 대기 후 들어오면 즉시 발사), 투사체×적 단순 반복 충돌, 처치 수 집계, 1,500 px 넘게 멀어진 적의 점대칭 재배치, HUD 경과 시간, GAME OVER에 처치 수 표시
+- 결과: 시드 42 시뮬레이션에서 가만히 서 있으면 29.5초에 사망(처치 30). 큰 원을 그리며 피하면 60초 생존(HP 95, 처치 59, 적 90마리), 시뮬레이션 1스텝 평균 0.29 ms. 적이 760 px이면 조준 안 함, 740 px이면 조준. (1600, 0)의 적은 (−1600, 0)으로 재배치. 바뀐 파일 entities/projectile.py, skills/base.py, skills/packet_shot.py, engine/pool_list.py, engine/movement_py.py, engine/collision_v1.py, engine/__init__.py, engine/render_pygame.py, core/scene.py, ui/hud.py
+- 막힌 점/실패: 없음
+- 내 판단: (작성 필요)

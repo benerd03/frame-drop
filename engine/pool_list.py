@@ -41,6 +41,73 @@ class EnemyPool:
                 removed += 1
         return removed
 
+    def find_nearest(self, x, y, max_range):
+        """(x, y)에서 max_range 안의 가장 가까운 적 인덱스. 없으면 -1."""
+        best = -1
+        best_d2 = max_range * max_range
+        xs, ys = self.x, self.y
+        for i in range(len(xs)):
+            dx = xs[i] - x
+            dy = ys[i] - y
+            d2 = dx * dx + dy * dy
+            if d2 <= best_d2:
+                best = i
+                best_d2 = d2
+        return best
+
     def clear(self):
         for col in (self.x, self.y, self.hp, self.kind, self.radius):
+            col.clear()
+
+
+class ProjectilePool:
+    """인덱스 i의 투사체: x, y, vx, vy, life(남은 수명), damage, pierce(남은 명중 수), kind, radius."""
+
+    def __init__(self, types):
+        self.types = types
+        self.x = []
+        self.y = []
+        self.vx = []
+        self.vy = []
+        self.life = []
+        self.damage = []
+        self.pierce = []
+        self.kind = []
+        self.radius = []
+
+    def _cols(self):
+        return (self.x, self.y, self.vx, self.vy, self.life,
+                self.damage, self.pierce, self.kind, self.radius)
+
+    @property
+    def count(self):
+        return len(self.x)
+
+    def spawn(self, kind, x, y, vx, vy, damage, pierce):
+        t = self.types[kind]
+        self.x.append(x)
+        self.y.append(y)
+        self.vx.append(vx)
+        self.vy.append(vy)
+        self.life.append(t.lifetime)
+        self.damage.append(damage)
+        self.pierce.append(pierce)
+        self.kind.append(kind)
+        self.radius.append(t.radius)
+
+    def remove_dead(self):
+        """수명이 끝났거나 명중 횟수를 다 쓴 투사체를 지운다."""
+        cols = self._cols()
+        life, pierce = self.life, self.pierce
+        removed = 0
+        for i in range(len(life) - 1, -1, -1):
+            if life[i] <= 0 or pierce[i] <= 0:
+                for col in cols:
+                    col[i] = col[-1]
+                    col.pop()
+                removed += 1
+        return removed
+
+    def clear(self):
+        for col in self._cols():
             col.clear()

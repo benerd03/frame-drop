@@ -3,9 +3,12 @@ import random
 
 import pygame
 
+import config
 from core.camera import Camera
 from entities.enemies import ENEMY_TYPES
 from entities.player import Player
+from entities.projectile import PROJECTILE_TYPES
+from skills.packet_shot import PacketShot
 from systems.spawner import Spawner
 from ui import hud, screens
 
@@ -38,7 +41,10 @@ class PlayScene(Scene):
         self.player = Player()
         self.camera = Camera()
         self.enemies = engine.EnemyPool(ENEMY_TYPES)
+        self.projectiles = engine.ProjectilePool(PROJECTILE_TYPES)
+        self.skills = [PacketShot()]  # 시작 스킬
         self.spawner = Spawner(self.rng)
+        self.kills = 0
         self.elapsed = 0.0      # 게임 시간(초). 일시정지 중에는 멈춤
         self.frame = 0          # 진행한 시뮬레이션 스텝 수
         self.paused = False
@@ -57,16 +63,26 @@ class PlayScene(Scene):
         eng = self.engine
         player = self.player
         enemies = self.enemies
+        projectiles = self.projectiles
 
         player.update_timers(dt)
         player.move(move[0], move[1], dt)
 
         self.spawner.update(dt, self.elapsed, enemies, player.x, player.y)
+        for skill in self.skills:
+            skill.update(dt, self)
+
         eng.move_enemies(enemies, player.x, player.y, dt)
+        eng.move_projectiles(projectiles, dt)
         eng.separate_enemies(enemies)
+        eng.projectiles_vs_enemies(projectiles, enemies)
 
         # 여러 마리가 동시에 닿아도 무적 0.5초 동안 한 번만 피해를 받는다.
         player.take_damage(eng.enemies_vs_player(enemies, player.x, player.y, player.radius))
+
+        self.kills += enemies.remove_dead()
+        projectiles.remove_dead()
+        eng.relocate_far_enemies(enemies, player.x, player.y, config.RELOCATE_DISTANCE)
 
         self.camera.follow(player.x, player.y)
         self.elapsed += dt
@@ -95,4 +111,5 @@ class GameOverScene(Scene):
 
     def draw(self, screen, renderer):
         self.play.draw(screen, renderer)
-        screens.draw_game_over(screen, [f"Survived {hud.format_time(self.play.elapsed)}"])
+        screens.draw_game_over(screen, [f"Survived {hud.format_time(self.play.elapsed)}",
+                                        f"Kills {self.play.kills}"])

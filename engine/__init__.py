@@ -22,8 +22,12 @@ def load_engine(version="v1"):
     return SimpleNamespace(
         name=version,
         EnemyPool=pool.EnemyPool,
+        ProjectilePool=pool.ProjectilePool,
         move_enemies=movement.move_enemies,
+        move_projectiles=movement.move_projectiles,
+        relocate_far_enemies=movement.relocate_far_enemies,
         separate_enemies=collision.separate_enemies,
+        projectiles_vs_enemies=collision.projectiles_vs_enemies,
         enemies_vs_player=collision.enemies_vs_player,
         Renderer=render.Renderer,
     )

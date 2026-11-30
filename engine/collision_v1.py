@@ -33,6 +33,31 @@ def separate_enemies(pool):
         ys[i] = yi
 
 
+def projectiles_vs_enemies(ppool, epool):
+    """투사체마다 모든 적과 겹침을 검사해 피해를 준다. 명중할 때마다 pierce를 1 줄인다."""
+    pxs, pys, prs, dmgs, pierce, life = (ppool.x, ppool.y, ppool.radius,
+                                         ppool.damage, ppool.pierce, ppool.life)
+    exs, eys, ers, hps = epool.x, epool.y, epool.radius, epool.hp
+    n_enemies = len(exs)
+    for p in range(len(pxs)):
+        if pierce[p] <= 0 or life[p] <= 0:
+            continue
+        x = pxs[p]
+        y = pys[p]
+        r = prs[p]
+        for e in range(n_enemies):
+            if hps[e] <= 0:
+                continue
+            dx = exs[e] - x
+            dy = eys[e] - y
+            rr = ers[e] + r
+            if dx * dx + dy * dy < rr * rr:
+                hps[e] -= dmgs[p]
+                pierce[p] -= 1
+                if pierce[p] <= 0:
+                    break
+
+
 def enemies_vs_player(pool, px, py, pr):
     """플레이어에게 닿은 적들의 접촉 피해 중 가장 큰 값(닿은 적이 없으면 0)."""
     xs, ys, rs, kinds, types = pool.x, pool.y, pool.radius, pool.kind, pool.types
