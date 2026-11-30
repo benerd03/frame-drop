@@ -2,15 +2,21 @@
 import math
 
 
-def move_enemies(pool, px, py, dt):
-    """모든 적을 플레이어 쪽으로 직선 추적시킨다."""
+def move_enemies(pool, px, py, dt, slow_radius=0.0, slow=0.0):
+    """모든 적을 플레이어 쪽으로 직선 추적시킨다.
+
+    플레이어에게서 slow_radius 안에 있는 적은 속도가 (1 - slow)배가 된다(해킹).
+    """
     xs, ys, kinds, types = pool.x, pool.y, pool.kind, pool.types
+    slow_mult = 1.0 - slow
     for i in range(len(xs)):
         dx = px - xs[i]
         dy = py - ys[i]
         d = math.hypot(dx, dy)
         if d > 1e-6:
             step = types[kinds[i]].speed * dt / d
+            if d <= slow_radius:
+                step *= slow_mult
             xs[i] += dx * step
             ys[i] += dy * step
 

@@ -54,6 +54,7 @@ class PlayScene(Scene):
         self.exp = Experience()
         self.skills = [PacketShot()]  # 시작 스킬
         self.passives = []
+        self.hack_zone = (0.0, 0.0)  # (반경, 감속률). 해킹 스킬이 매 스텝 채운다
         self.spawner = Spawner(self.rng)
         self.kills = 0
         self.elapsed = 0.0      # 게임 시간(초). 일시정지·레벨업 창 중에는 멈춤
@@ -122,7 +123,7 @@ class PlayScene(Scene):
         for skill in self.skills:
             skill.update(dt, self)
 
-        eng.move_enemies(enemies, player.x, player.y, dt)
+        eng.move_enemies(enemies, player.x, player.y, dt, *self.hack_zone)
         eng.move_projectiles(projectiles, dt)
         eng.separate_enemies(enemies)
         eng.projectiles_vs_enemies(projectiles, enemies)

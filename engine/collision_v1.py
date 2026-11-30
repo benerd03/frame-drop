@@ -75,3 +75,17 @@ def enemies_vs_player(pool, px, py, pr):
             if dmg > best:
                 best = dmg
     return best
+
+
+def damage_in_radius(pool, x, y, radius, damage):
+    """(x, y)에서 radius 안에 중심이 있는 모든 적에게 피해를 준다. 맞힌 수를 돌려준다."""
+    xs, ys, hps = pool.x, pool.y, pool.hp
+    r2 = radius * radius
+    hit = 0
+    for i in range(len(xs)):
+        dx = xs[i] - x
+        dy = ys[i] - y
+        if dx * dx + dy * dy <= r2:
+            hps[i] -= damage
+            hit += 1
+    return hit

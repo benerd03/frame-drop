@@ -28,6 +28,7 @@ def load_engine(version="v1"):
         relocate_far_enemies=movement.relocate_far_enemies,
         separate_enemies=collision.separate_enemies,
         projectiles_vs_enemies=collision.projectiles_vs_enemies,
+        damage_in_radius=collision.damage_in_radius,
         enemies_vs_player=collision.enemies_vs_player,
         Renderer=render.Renderer,
     )

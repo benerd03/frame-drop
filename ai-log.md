@@ -135,3 +135,11 @@
 - 결과: pytest 14개 통과. Lv1~5 드론 수 1/2/2/3/3, 발사 간격 48/48/30/30/30스텝, Lv5 피해 14.0, 궤도 반지름 60.0. 패킷 샷 Lv5 + 드론 Lv5로 가만히 25초 동안 피격 없음(HP 100, 처치 48). 바뀐 파일 config.py, entities/projectile.py, skills/base.py, skills/drone.py, skills/__init__.py, engine/render_pygame.py
 - 막힌 점/실패: 없음
 - 내 판단: (작성 필요)
+
+## 2026-11-30 21:45 · M2 U5: 해킹
+- 단계: 구현
+- 요청(프롬프트 요약): M2 계획 U5 진행 (작업 순서 "… → 해킹 → …")
+- 한 일: skills/hack.py의 Hack(config.HACK_LEVELS: 반경 120/150/150/150/200, 감속 30/30/45/45/60%, Lv4부터 초당 피해 5)을 SKILL_TYPES에 등록. 해킹이 매 스텝 scene.hack_zone을 채우고 movement_py.move_enemies가 반경 안 적의 속도를 줄임. Lv4부터 collision_v1.damage_in_radius로 0.5초마다 2.5 × 연산 강화 배율. 범위 원을 shapes()로 표시
+- 결과: pytest 14개 통과. 슬라임 속도가 범위 안에서 Lv1 49.0, Lv3 38.5, Lv5 28.0 px/초, 범위 밖 70.0. Lv4 2초 동안 1·31·61·91스텝에 2.5씩(HP 100 → 90). 보스 감속 절반 규칙은 보스가 생기는 M3로 미룸. 바뀐 파일 config.py, skills/hack.py, skills/__init__.py, engine/movement_py.py, engine/collision_v1.py, engine/__init__.py, core/scene.py
+- 막힌 점/실패: 없음. 해킹 피해 간격 0.5초는 쿨타임이 아니라고 보고 오버클럭을 적용하지 않음(GDD에 명시 없음, 확인 필요)
+- 내 판단: (작성 필요)
