@@ -30,6 +30,7 @@
 - GDD v1.5: 크기(12/10/4 px), 밀어내기 방식, 패킷 샷 사거리 750 px, M1 화면·HUD 범위, 재배치 M1·HP ×1.5 M5
 - GDD v1.6: 데이터 조각 수치, 다중 조준·관통 규칙, 드론 탄 사거리, 방화벽 초기 충전·넉백 방향, 회복 선택지, 난수 분리, 한글 글꼴, --dev F5
 - GDD v1.7: 해킹 피해 간격(0.5초)에는 오버클럭 미적용, 방화벽 Lv3에서 늘어난 칸은 레벨업 즉시 채움
+- GDD v1.8: 아트 가이드 docs/ART.md 추가. M3에 Effect·EffectPool(명중 섬광·방화벽 파문)·F12 스크린샷, M6에 팔레트·도트·맵·2.5D(모든 렌더러 동일). 서버랙은 장식(통과 가능), 드론 궤도 60 px 유지, 벤치마크도 이펙트를 그림
 
 ## 남은 문제
 - M4 부담: M2에서 engine 함수가 늘어남. v2~v5도 같은 이름으로 구현해야 함 — EnemyPool.uid·find_k_nearest, ProjectilePool.last_hit, move_enemies의 감속 인자, damage_in_radius, knockback, remove_dead의 (x, y, kind) 반환
@@ -41,4 +42,5 @@
 - M5 항목(스킬 4종 세부, 적 2종 세부, 최종보스)은 M5 시작 전에 결정
 
 ## 다음에 할 일
+- M6 전에 ART.md의 도트 데이터 sprites.py를 받아 저장소에 넣기(아직 없음)
 - M3 부하와 측정: LOAD, 개발자 상태, 중간보스, 일회용 증강 2종, F3 디버그, 벤치마크 모드와 CSV
