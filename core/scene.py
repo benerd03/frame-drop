@@ -8,9 +8,14 @@ from core.camera import Camera
 from entities.enemies import ENEMY_TYPES
 from entities.player import Player
 from entities.projectile import PROJECTILE_TYPES
+from passives import PASSIVE_TYPES
+from skills import SKILL_TYPES
 from skills.packet_shot import PacketShot
+from systems.augment import roll_choices
+from systems.experience import Experience, PickupField
 from systems.spawner import Spawner
 from ui import hud, screens
+from ui.levelup_menu import LevelUpMenu
 
 
 class Scene:
@@ -34,30 +39,74 @@ class Scene:
 class PlayScene(Scene):
     """시뮬레이션 상태. 화면 없이도 step()만으로 돌릴 수 있다(테스트용)."""
 
-    def __init__(self, engine, seed=None):
+    def __init__(self, engine, seed=None, dev=False):
         self.engine = engine
         self.seed = seed
-        self.rng = random.Random(seed)
+        self.dev = dev
+        self.rng = random.Random(seed)  # 적 스폰
+        # 증강 선택용 난수는 따로 둔다: 무엇을 골랐는지가 적 배치를 바꾸지 않게
+        self.augment_rng = random.Random(None if seed is None else f"{seed}:augment")
         self.player = Player()
         self.camera = Camera()
         self.enemies = engine.EnemyPool(ENEMY_TYPES)
         self.projectiles = engine.ProjectilePool(PROJECTILE_TYPES)
+        self.pickups = PickupField()
+        self.exp = Experience()
         self.skills = [PacketShot()]  # 시작 스킬
+        self.passives = []
         self.spawner = Spawner(self.rng)
         self.kills = 0
-        self.elapsed = 0.0      # 게임 시간(초). 일시정지 중에는 멈춤
+        self.elapsed = 0.0      # 게임 시간(초). 일시정지·레벨업 창 중에는 멈춤
         self.frame = 0          # 진행한 시뮬레이션 스텝 수
         self.paused = False
         self.game_over = False
+        self.pending_levelups = 0
+        self.menu = None        # 떠 있는 LevelUpMenu
 
     @property
     def simulating(self):
-        return not self.paused and not self.game_over
+        return not self.paused and not self.game_over and self.menu is None
 
+    # ── 입력 ──────────────────────────────────────────
     def handle_event(self, event):
-        if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+        if self.game_over:
+            return
+        if self.menu is not None:  # 레벨업 창에서는 ESC·F5 무시
+            idx = self.menu.handle_event(event)
+            if idx is not None:
+                self.choose(idx)
+            return
+        if event.type != pygame.KEYDOWN:
+            return
+        if event.key == pygame.K_ESCAPE:
             self.paused = not self.paused
+        elif event.key == pygame.K_F5 and self.dev and not self.paused:
+            self.gain_xp(self.exp.needed - self.exp.xp)
 
+    # ── 레벨업 ────────────────────────────────────────
+    def gain_xp(self, amount):
+        self.pending_levelups += self.exp.add(amount)
+        if self.pending_levelups and self.menu is None and not self.game_over:
+            self._open_menu()
+
+    def _open_menu(self):
+        choices = roll_choices(self.augment_rng, self.skills, self.passives,
+                               SKILL_TYPES, PASSIVE_TYPES)
+        level = self.exp.level - self.pending_levelups + 1
+        self.menu = LevelUpMenu(choices, level, remaining=self.pending_levelups - 1)
+
+    def choose(self, idx):
+        """레벨업 창에서 idx번 선택지를 고른다. 남은 레벨업이 있으면 다음 창을 띄운다."""
+        self.menu.choices[idx].apply(self)
+        self.menu = None
+        self.pending_levelups -= 1
+        if self.pending_levelups:
+            self._open_menu()
+
+    def on_passives_changed(self):
+        """패시브를 얻거나 레벨업했을 때 능력치를 다시 계산한다(U3)."""
+
+    # ── 시뮬레이션 ────────────────────────────────────
     def step(self, dt, move=(0, 0)):
         """고정 dt 한 스텝. move는 (dx, dy) 입력 방향."""
         eng = self.engine
@@ -80,9 +129,13 @@ class PlayScene(Scene):
         # 여러 마리가 동시에 닿아도 무적 0.5초 동안 한 번만 피해를 받는다.
         player.take_damage(eng.enemies_vs_player(enemies, player.x, player.y, player.radius))
 
-        self.kills += enemies.remove_dead()
+        for x, y, kind in enemies.remove_dead():
+            self.kills += 1
+            self.pickups.add(x, y, ENEMY_TYPES[kind].xp)
         projectiles.remove_dead()
         eng.relocate_far_enemies(enemies, player.x, player.y, config.RELOCATE_DISTANCE)
+
+        gained = self.pickups.update(dt, player.x, player.y, player.radius, player.absorb_radius)
 
         self.camera.follow(player.x, player.y)
         self.elapsed += dt
@@ -91,11 +144,15 @@ class PlayScene(Scene):
         if not player.alive:
             self.game_over = True
             self.next_scene = GameOverScene(self)
+        elif gained:
+            self.gain_xp(gained)
 
     def draw(self, screen, renderer):
         renderer.draw_world(self)
         hud.draw_hud(screen, self)
-        if self.paused:
+        if self.menu is not None:
+            self.menu.draw(screen)
+        elif self.paused:
             screens.draw_paused(screen)
 
 
@@ -107,9 +164,10 @@ class GameOverScene(Scene):
 
     def handle_event(self, event):
         if event.type == pygame.KEYDOWN and event.key == pygame.K_r:
-            self.next_scene = PlayScene(self.play.engine, self.play.seed)
+            self.next_scene = PlayScene(self.play.engine, self.play.seed, self.play.dev)
 
     def draw(self, screen, renderer):
         self.play.draw(screen, renderer)
         screens.draw_game_over(screen, [f"Survived {hud.format_time(self.play.elapsed)}",
+                                        f"Level {self.play.exp.level}",
                                         f"Kills {self.play.kills}"])

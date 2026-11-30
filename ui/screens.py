@@ -4,15 +4,25 @@ import pygame
 import config
 
 _fonts = {}
+_kfonts = {}
 
 
 def font(size):
+    """영문·숫자용 기본 글꼴."""
     if size not in _fonts:
         _fonts[size] = pygame.font.Font(None, size)
     return _fonts[size]
 
 
-def _dim(screen, alpha=150):
+def kfont(size, bold=False):
+    """한글용 글꼴: Windows 맑은 고딕. 없으면 pygame이 기본 글꼴로 대체한다."""
+    key = (size, bold)
+    if key not in _kfonts:
+        _kfonts[key] = pygame.font.SysFont("malgungothic", size, bold=bold)
+    return _kfonts[key]
+
+
+def dim(screen, alpha=150):
     shade = pygame.Surface(screen.get_size(), pygame.SRCALPHA)
     shade.fill((0, 0, 0, alpha))
     screen.blit(shade, (0, 0))
@@ -24,7 +34,7 @@ def draw_centered(screen, text, size, y, color=config.COLOR_TEXT):
 
 
 def draw_paused(screen):
-    _dim(screen)
+    dim(screen)
     h = screen.get_height()
     draw_centered(screen, "PAUSED", 96, h // 2 - 20)
     draw_centered(screen, "ESC to resume", 32, h // 2 + 40)
@@ -32,7 +42,7 @@ def draw_paused(screen):
 
 def draw_game_over(screen, lines):
     """lines: 제목 아래에 보여 줄 결과 줄들."""
-    _dim(screen, 170)
+    dim(screen, 170)
     h = screen.get_height()
     draw_centered(screen, "GAME OVER", 110, h // 2 - 70, config.COLOR_HP_BAR)
     y = h // 2

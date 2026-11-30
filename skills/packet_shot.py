@@ -7,7 +7,15 @@ from skills.base import Skill
 
 
 class PacketShot(Skill):
-    name = "Packet Shot"
+    key = "packet_shot"
+    name = "패킷 샷"
+    level_desc = (
+        "1초마다 가장 가까운 적에게 1발, 피해 10",
+        "2발",
+        "피해 15",
+        "관통 1회",
+        "3발, 쿨타임 0.7초",
+    )
 
     cooldown = config.PACKET_COOLDOWN
     damage = config.PACKET_DAMAGE

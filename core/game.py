@@ -15,15 +15,15 @@ def read_move():
 
 
 class Game:
-    def __init__(self, version="v1", seed=None):
+    def __init__(self, version="v1", seed=None, dev=False):
         pygame.init()
-        pygame.display.set_caption(f"{config.TITLE} ({version})")
+        pygame.display.set_caption(f"{config.TITLE} ({version}{', dev' if dev else ''})")
         self.screen = pygame.display.set_mode((config.SCREEN_W, config.SCREEN_H))
         self.clock = pygame.time.Clock()
         self.engine = load_engine(version)
         self.renderer = self.engine.Renderer(self.screen)
         self.seed = seed
-        self.scene = PlayScene(self.engine, seed)
+        self.scene = PlayScene(self.engine, seed, dev)
 
     def run(self):
         accumulator = 0.0

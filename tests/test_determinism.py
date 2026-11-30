@@ -10,7 +10,7 @@ import config
 from core.scene import PlayScene
 from engine import SUPPORTED_VERSIONS, load_engine
 
-STEPS = 600  # 10초
+STEPS = 1800  # 30초 (레벨업이 여러 번 일어나도록)
 
 
 def scripted_move(frame):
@@ -22,7 +22,11 @@ def scripted_move(frame):
 def snapshot(scene):
     e, p, pl = scene.enemies, scene.projectiles, scene.player
     return {
-        "player": (pl.x, pl.y, pl.hp, pl.invuln),
+        "player": (pl.x, pl.y, pl.hp, pl.max_hp, pl.invuln),
+        "level": (scene.exp.level, scene.exp.xp),
+        "skills": [(type(s).__name__, s.level) for s in scene.skills],
+        "passives": [(type(q).__name__, q.level) for q in scene.passives],
+        "pickups": (list(scene.pickups.x), list(scene.pickups.y)),
         "enemies": (list(e.x), list(e.y), list(e.hp), list(e.kind)),
         "projectiles": (list(p.x), list(p.y), list(p.vx), list(p.vy), list(p.life)),
         "kills": scene.kills,
@@ -31,10 +35,13 @@ def snapshot(scene):
 
 
 def run(version, seed, steps=STEPS):
+    """레벨업 창이 뜨면 항상 첫 선택지를 고른다."""
     scene = PlayScene(load_engine(version), seed)
     for f in range(steps):
         if scene.game_over:
             break
+        while scene.menu is not None:
+            scene.choose(0)
         scene.step(config.SIM_DT, scripted_move(f))
     return scene
 

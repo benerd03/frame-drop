@@ -18,6 +18,15 @@ PLAYER_MAX_HP = 100
 PLAYER_SPEED = 200.0         # px/초
 PLAYER_RADIUS = 12
 PLAYER_INVULN_TIME = 0.5     # 피격 후 무적(초)
+PLAYER_ABSORB_RADIUS = 80.0  # 경험치 흡수 반경
+
+# ── 경험치·레벨업 ─────────────────────────────────────
+XP_PER_LEVEL = 5             # Lv n → n+1 필요 경험치 = 5n
+PICKUP_RADIUS = 5
+PICKUP_PULL_SPEED = 400.0    # 흡수 반경 안 데이터 조각이 끌려오는 속도
+MAX_SKILL_SLOTS = 6
+RECOVER_HP_AMOUNT = 30       # 모두 만레벨일 때의 회복량
+AUGMENT_CHOICES = 3
 
 # ── 적: 글리치 슬라임 ────────────────────────────────
 SLIME_HP = 10
@@ -52,3 +61,12 @@ COLOR_SLIME = (255, 140, 50)
 COLOR_HP_BAR = (220, 60, 60)
 COLOR_HP_BAR_BG = (50, 20, 20)
 COLOR_TEXT = (230, 230, 230)
+COLOR_TEXT_DIM = (150, 155, 165)
+COLOR_PICKUP = (90, 190, 255)
+COLOR_XP_BAR = (90, 190, 255)
+COLOR_XP_BAR_BG = (20, 35, 55)
+COLOR_SKILL_TEXT = (140, 240, 160)
+COLOR_PASSIVE_TEXT = (160, 200, 255)
+COLOR_CARD_BG = (30, 34, 46)
+COLOR_CARD_BORDER = (90, 100, 120)
+COLOR_CARD_HOVER = (140, 240, 160)

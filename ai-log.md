@@ -103,3 +103,11 @@
 - 결과: 바뀐 파일 docs/GDD.md, ai-log.md. 게임 코드 변경 없음
 - 막힌 점/실패: 없음
 - 내 판단: (작성 필요)
+
+## 2026-11-30 21:41 · M2 U1: 경험치, 데이터 조각, 레벨업 창, 증강 규칙
+- 단계: 구현
+- 요청(프롬프트 요약): M2 계획 U1 진행 ("경험치·레벨업 창·증강 규칙 → …처럼 중간에 끊어도 플레이할 수 있는 단위로 나누고, 단위마다 커밋해줘")
+- 한 일: 적이 죽으면 데이터 조각을 떨어뜨리고(PickupField, 흡수 반경 80 px 안에서 400 px/초로 끌려옴), Experience(5n 공식, 연속 레벨업 대기열)로 레벨을 올림. roll_choices(선택지 규칙 1·3·4·5)와 Augment 5종(AddSkill·LevelUpSkill·AddPassive·LevelUpPassive·RecoverHP), 맑은 고딕 카드 3장 LevelUpMenu(1·2·3 키·클릭), 상단 경험치 바와 보유 스킬·패시브 글자 HUD, --dev F5 치트 작성. 레벨업 창 중에는 시뮬레이션·게임 시간이 멈추고 ESC 무시. 증강 난수는 스폰 난수와 분리
+- 결과: pytest 13개 통과(경험치 3, 증강 규칙 8, 결정성 2 — 결정성은 30초·첫 선택지 자동 선택으로 확장). 시드 42로 원을 그리며 피하면 119.8초에 Lv4. --dev 없이 F5는 무시, --dev면 레벨업 창이 뜨고 simulating=False. 이 단위에서는 패킷 샷 레벨만 오르고 효과는 U2에서 반영. 바뀐 파일 config.py, entities/pickup.py, entities/player.py, systems/experience.py, systems/augment.py, skills/__init__.py, skills/base.py, skills/packet_shot.py, passives/__init__.py, passives/base.py, engine/pool_list.py, engine/render_pygame.py, core/scene.py, core/game.py, main.py, ui/levelup_menu.py, ui/hud.py, ui/screens.py, tests/test_xp.py, tests/test_augment.py, tests/test_determinism.py
+- 막힌 점/실패: 없음
+- 내 판단: (작성 필요)

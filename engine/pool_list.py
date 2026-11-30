@@ -28,18 +28,18 @@ class EnemyPool:
         self.radius.append(t.radius)
 
     def remove_dead(self):
-        """HP가 0 이하인 적을 지우고, 지운 수를 돌려준다."""
+        """HP가 0 이하인 적을 지우고, 죽은 적의 (x, y, kind) 목록을 돌려준다(경험치 드롭용)."""
         cols = (self.x, self.y, self.hp, self.kind, self.radius)
         hp = self.hp
-        removed = 0
+        dead = []
         # 뒤에서부터 돌면 옮겨 오는 마지막 원소는 이미 확인한 살아 있는 적이다.
         for i in range(len(hp) - 1, -1, -1):
             if hp[i] <= 0:
+                dead.append((self.x[i], self.y[i], self.kind[i]))
                 for col in cols:
                     col[i] = col[-1]
                     col.pop()
-                removed += 1
-        return removed
+        return dead
 
     def find_nearest(self, x, y, max_range):
         """(x, y)에서 max_range 안의 가장 가까운 적 인덱스. 없으면 -1."""
