@@ -16,6 +16,15 @@ class Renderer:
         self._draw_enemies(scene.enemies, ox, oy)
         self._draw_player(scene.player, ox, oy)
         self._draw_projectiles(scene.projectiles, ox, oy)
+        self._draw_skill_shapes(scene, ox, oy)
+
+    def _draw_skill_shapes(self, scene, ox, oy):
+        """드론·해킹 범위·실드처럼 스킬이 내놓는 원들."""
+        circle = pygame.draw.circle
+        screen = self.screen
+        for skill in scene.skills:
+            for x, y, r, color, width in skill.shapes(scene):
+                circle(screen, color, (x + ox, y + oy), r, width)
 
     def _draw_projectiles(self, pool, ox, oy):
         circle = pygame.draw.circle

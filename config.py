@@ -59,6 +59,20 @@ PACKET_LEVELS = {
     5: (3, 15, 2, 0.7),
 }
 PACKET_SPEED = 500.0
+
+# ── 스킬: 공격 드론 ──────────────────────────────────
+# 레벨별 (드론 수, 사격 간격, 피해)
+DRONE_LEVELS = {
+    1: (1, 0.8, 8),
+    2: (2, 0.8, 8),
+    3: (2, 0.5, 8),
+    4: (3, 0.5, 8),
+    5: (3, 0.5, 14),
+}
+DRONE_ORBIT_RADIUS = 60.0
+DRONE_ORBIT_SPEED = 1.0      # 초당 바퀴 수
+DRONE_RADIUS = 6
+COLOR_DRONE = (120, 255, 200)
 PACKET_LIFETIME = 1.5
 PACKET_RANGE = PACKET_SPEED * PACKET_LIFETIME   # 750 px
 PROJECTILE_RADIUS = 4

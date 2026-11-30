@@ -127,3 +127,11 @@
 - 결과: pytest 14개 통과(패시브 효과 테스트 추가). 5종 모두 Lv5일 때 최대 HP 200, 속도 280, 흡수 반경 180, 쿨타임 ×0.6591, 피해 ×1.5. 연산 강화 Lv5에서 패킷 샷 Lv1 피해 15.0. 시드 42 시뮬레이션의 4번째 레벨업 창에 스킬 강화·새 패시브·패시브 강화가 함께 나옴. 바뀐 파일 config.py, passives/defs.py, passives/__init__.py, entities/player.py, core/scene.py, skills/packet_shot.py, ui/hud.py, tests/test_augment.py
 - 막힌 점/실패: 없음
 - 내 판단: (작성 필요)
+
+## 2026-11-30 21:45 · M2 U4: 공격 드론
+- 단계: 구현
+- 요청(프롬프트 요약): M2 계획 U4 진행 (작업 순서 "… → 공격 드론 → …")
+- 한 일: skills/drone.py의 Drone(config.DRONE_LEVELS: 드론 1/2/2/3/3대, 간격 0.8/0.8/0.5/0.5/0.5초, 피해 8/8/8/8/14)을 SKILL_TYPES에 등록. 반경 60 px 궤도를 초당 1바퀴, 드론은 균등 간격, 드론마다 사거리 750 px 안의 가장 가까운 적에게 DroneBullet 발사. 스킬이 shapes()로 원 목록을 내놓고 render_pygame이 그리는 구조 추가
+- 결과: pytest 14개 통과. Lv1~5 드론 수 1/2/2/3/3, 발사 간격 48/48/30/30/30스텝, Lv5 피해 14.0, 궤도 반지름 60.0. 패킷 샷 Lv5 + 드론 Lv5로 가만히 25초 동안 피격 없음(HP 100, 처치 48). 바뀐 파일 config.py, entities/projectile.py, skills/base.py, skills/drone.py, skills/__init__.py, engine/render_pygame.py
+- 막힌 점/실패: 없음
+- 내 판단: (작성 필요)
