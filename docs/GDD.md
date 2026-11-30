@@ -48,6 +48,8 @@
   - 공격 드론 궤도 반경은 60 px 유지(ART.md를 GDD에 맞춤)
   - 2.5D 시점은 M6에서 모든 렌더러(render_pygame, render_gpu)에 똑같이 넣는다. M4 측정은 평면 시점으로 한다
   - 벤치마크 모드에서도 이펙트는 일반 플레이와 똑같이 만들고 그린다
+- 2026-11-30: v1.9 도트 데이터 sprites.py 추가
+  - 플레이어(IDLE·BLINK·WALK1·WALK2, 16×16)와 개발자 보스(DEV, 20×20) 도트를 저장소 최상위 sprites.py에 둠. 적용은 M6
 
 ## 개요
 
@@ -309,6 +311,7 @@ v1~v5는 게임 코드 전체를 복사하지 않고, engine/ 안의 저장소(�
 frame_drop/
   main.py            # 실행, --bench --version --seed --profile 인자
   config.py          # 이 문서의 모든 수치
+  sprites.py         # 캐릭터 도트 데이터(docs/ART.md, 적용은 M6)
   core/              # game.py(게임 루프, 고정 dt), scene.py, camera.py
   entities/          # base.py(GameObject), player.py, enemies.py, boss.py, projectile.py, pickup.py
   skills/            # base.py(Skill) + 스킬 8종 파일

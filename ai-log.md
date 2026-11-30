@@ -167,3 +167,11 @@
 - 결과: 바뀐 파일 docs/ART.md(새 파일), docs/GDD.md, docs/progress.md, ai-log.md. 게임 코드 변경 없음
 - 막힌 점/실패: ART.md가 말하는 sprites.py(도트 데이터)가 저장소에 없음. M6 전에 받아야 함
 - 내 판단: (작성 필요)
+
+## 2026-11-30 22:00 · GDD v1.9: 도트 데이터 sprites.py 추가
+- 단계: 기획
+- 요청(프롬프트 요약): ART.md가 말한 "도트 데이터 복사"의 sprites.py 내용(PALETTE, IDLE·BLINK·WALK1·WALK2, DEV)을 붙여 넣음
+- 한 일: 저장소 최상위 sprites.py로 그대로 저장하고, 모든 행 너비와 팔레트 글자를 검사한 뒤 화면 없는 모드로 미리보기(배율 2·3, 좌우 반전)를 그려 확인. GDD 변경 이력 v1.9와 폴더 구조, ART.md, progress.md에 반영. 게임에 적용하는 것은 M6
+- 결과: 플레이어 4프레임 16×16, 보스 20×20, 팔레트에 없는 글자 없음. 바뀐 파일 sprites.py(새 파일), docs/GDD.md, docs/ART.md, docs/progress.md, ai-log.md
+- 막힌 점/실패: 없음
+- 내 판단: (작성 필요)
