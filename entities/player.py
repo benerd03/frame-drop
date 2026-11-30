@@ -15,7 +15,23 @@ class Player(GameObject):
         self.hp = self.max_hp
         self.speed = config.PLAYER_SPEED
         self.absorb_radius = config.PLAYER_ABSORB_RADIUS
+        self.cooldown_mult = 1.0  # 오버클럭
+        self.damage_mult = 1.0    # 연산 강화
         self.invuln = 0.0  # 남은 무적 시간(초)
+
+    def apply_passives(self, passives):
+        """보유 패시브 레벨로 능력치를 다시 계산한다. 최대 HP가 늘면 늘어난 만큼 회복한다."""
+        lv = {p.key: p.level for p in passives}
+        old_max = self.max_hp
+        self.max_hp = config.PLAYER_MAX_HP + config.MEMORY_HP_PER_LEVEL * lv.get("memory", 0)
+        if self.max_hp > old_max:
+            self.hp += self.max_hp - old_max
+        self.hp = min(self.hp, self.max_hp)
+        self.cooldown_mult = config.OVERCLOCK_COOLDOWN_MULT ** lv.get("overclock", 0)
+        self.damage_mult = 1.0 + config.COMPUTE_DAMAGE_PER_LEVEL * lv.get("compute", 0)
+        self.speed = config.PLAYER_SPEED * (1.0 + config.FASTLINE_SPEED_PER_LEVEL * lv.get("fastline", 0))
+        self.absorb_radius = config.PLAYER_ABSORB_RADIUS * (
+            1.0 + config.COLLECTOR_RADIUS_PER_LEVEL * lv.get("collector", 0))
 
     @property
     def alive(self):

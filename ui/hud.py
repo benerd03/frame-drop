@@ -48,6 +48,11 @@ def _draw_owned(screen, scene):
     """보유 스킬(초록)과 패시브(파랑)를 "이름 Lv3"으로. 아이콘은 M6."""
     f = kfont(17)
     x, y = HP_BAR_POS[0], LIST_TOP
+    rows = len(scene.skills) + len(scene.passives)
+    if rows:  # 적이 아래에 깔려도 읽히도록 반투명 바탕
+        back = pygame.Surface((170, rows * 22 + 6), pygame.SRCALPHA)
+        back.fill((0, 0, 0, 140))
+        screen.blit(back, (x - 6, y - 3))
     for skill in scene.skills:
         screen.blit(f.render(f"{skill.name} Lv{skill.level}", True, config.COLOR_SKILL_TEXT), (x, y))
         y += 22

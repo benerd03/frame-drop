@@ -92,3 +92,23 @@ def test_same_rng_same_choices():
     a = roll_choices(random.Random(7), skills, [], st, pt)
     b = roll_choices(random.Random(7), skills, [], st, pt)
     assert [(type(x), _target(x)) for x in a] == [(type(x), _target(x)) for x in b]
+
+
+def test_passive_effects_stack_as_specified():
+    """오버클럭만 곱셈, 나머지는 합산. 메모리 증설은 얻는 즉시 그만큼 회복."""
+    from entities.player import Player
+    from passives import PASSIVE_TYPES
+
+    p = Player()
+    p.hp = 50
+    passives = [t() for t in PASSIVE_TYPES]
+    p.apply_passives(passives)
+    assert (p.hp, p.max_hp) == (70, 120)
+    for q in passives:
+        q.level = 5
+    p.apply_passives(passives)
+    assert (p.hp, p.max_hp) == (150, 200)
+    assert abs(p.cooldown_mult - 0.92 ** 5) < 1e-12
+    assert abs(p.damage_mult - 1.5) < 1e-12
+    assert abs(p.speed - 280.0) < 1e-9
+    assert abs(p.absorb_radius - 180.0) < 1e-9

@@ -27,8 +27,6 @@ class PacketShot(Skill):
         shots, damage, pierce, cooldown = self.stats
         player = scene.player
         fired = fire_at_nearest(scene, player.x, player.y, shots, self.range,
-                                PACKET, PacketBullet.speed, damage, pierce)
-        if not fired:
-            self.timer = 0.0  # 사거리 안에 적이 없으면 쏘지 않고, 들어오는 즉시 쏜다
-            return
-        self.timer += cooldown
+                                PACKET, PacketBullet.speed, damage * player.damage_mult, pierce)
+        if fired:  # 사거리 안에 적이 없으면 쏘지 않고, 들어오는 즉시 쏜다
+            self.timer += cooldown * player.cooldown_mult

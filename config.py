@@ -20,6 +20,13 @@ PLAYER_RADIUS = 12
 PLAYER_INVULN_TIME = 0.5     # 피격 후 무적(초)
 PLAYER_ABSORB_RADIUS = 80.0  # 경험치 흡수 반경
 
+# ── 패시브(레벨당) ───────────────────────────────────
+MEMORY_HP_PER_LEVEL = 20         # 메모리 증설: 최대 HP +20, 얻는 즉시 회복
+OVERCLOCK_COOLDOWN_MULT = 0.92   # 오버클럭: 쿨타임 × 0.92^레벨 (곱셈)
+COMPUTE_DAMAGE_PER_LEVEL = 0.10  # 연산 강화: 피해 +10% (합산)
+FASTLINE_SPEED_PER_LEVEL = 0.08  # 고속 회선: 이동 속도 +8% (합산)
+COLLECTOR_RADIUS_PER_LEVEL = 0.25  # 데이터 수집기: 흡수 반경 +25% (합산)
+
 # ── 경험치·레벨업 ─────────────────────────────────────
 XP_PER_LEVEL = 5             # Lv n → n+1 필요 경험치 = 5n
 PICKUP_RADIUS = 5

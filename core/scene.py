@@ -104,7 +104,8 @@ class PlayScene(Scene):
             self._open_menu()
 
     def on_passives_changed(self):
-        """패시브를 얻거나 레벨업했을 때 능력치를 다시 계산한다(U3)."""
+        """패시브를 얻거나 레벨업했을 때 능력치를 다시 계산한다."""
+        self.player.apply_passives(self.passives)
 
     # ── 시뮬레이션 ────────────────────────────────────
     def step(self, dt, move=(0, 0)):

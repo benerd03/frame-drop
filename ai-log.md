@@ -119,3 +119,11 @@
 - 결과: pytest 13개 통과. Lv5에서 사거리 안 적이 1마리면 1발, 4마리면 3발(피해 15). 발사 간격 Lv1 60스텝, Lv5 42스텝(=0.7초). 일직선 두 적(HP 100)에 pierce 2 탄 1발 → 둘 다 85. 바뀐 파일 config.py, engine/pool_list.py, engine/collision_v1.py, skills/base.py, skills/packet_shot.py
 - 막힌 점/실패: 처음 구현은 쿨타임을 발사 판정 전에 줄여서 첫 간격이 41스텝(0.683초)이 됨. tick_ready로 "0에서 대기, 발사 후 쿨타임 더하기"로 고쳐 42스텝으로 맞춤
 - 내 판단: (작성 필요)
+
+## 2026-11-30 21:44 · M2 U3: 패시브 5종
+- 단계: 구현
+- 요청(프롬프트 요약): M2 계획 U3 진행 (작업 순서 "… → 패시브 5종 → …"). 정지점 B: 완료 기준 "레벨업하며 스킬과 패시브를 고를 수 있다" 충족 지점
+- 한 일: passives/defs.py에 메모리 증설·오버클럭·연산 강화·고속 회선·데이터 수집기를 두고 PASSIVE_TYPES에 등록. Player.apply_passives가 레벨로 능력치를 다시 계산(오버클럭만 0.92^레벨 곱셈, 나머지 합산, 최대 HP가 늘면 그만큼 회복). 패킷 샷이 damage_mult·cooldown_mult를 적용. HUD 스킬·패시브 목록 뒤에 반투명 바탕 추가
+- 결과: pytest 14개 통과(패시브 효과 테스트 추가). 5종 모두 Lv5일 때 최대 HP 200, 속도 280, 흡수 반경 180, 쿨타임 ×0.6591, 피해 ×1.5. 연산 강화 Lv5에서 패킷 샷 Lv1 피해 15.0. 시드 42 시뮬레이션의 4번째 레벨업 창에 스킬 강화·새 패시브·패시브 강화가 함께 나옴. 바뀐 파일 config.py, passives/defs.py, passives/__init__.py, entities/player.py, core/scene.py, skills/packet_shot.py, ui/hud.py, tests/test_augment.py
+- 막힌 점/실패: 없음
+- 내 판단: (작성 필요)
