@@ -31,3 +31,18 @@ def separate_enemies(pool):
             ys[j] += ny * push
         xs[i] = xi
         ys[i] = yi
+
+
+def enemies_vs_player(pool, px, py, pr):
+    """플레이어에게 닿은 적들의 접촉 피해 중 가장 큰 값(닿은 적이 없으면 0)."""
+    xs, ys, rs, kinds, types = pool.x, pool.y, pool.radius, pool.kind, pool.types
+    best = 0
+    for i in range(len(xs)):
+        dx = xs[i] - px
+        dy = ys[i] - py
+        rr = rs[i] + pr
+        if dx * dx + dy * dy < rr * rr:
+            dmg = types[kinds[i]].contact_damage
+            if dmg > best:
+                best = dmg
+    return best

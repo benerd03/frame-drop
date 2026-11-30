@@ -30,7 +30,9 @@ class Player(GameObject):
 
     def update_timers(self, dt):
         if self.invuln > 0:
-            self.invuln = max(0.0, self.invuln - dt)
+            self.invuln -= dt
+            if self.invuln < 1e-9:  # 0.5 - 30 × (1/60)의 부동소수점 오차로 1스텝 더 끌지 않게
+                self.invuln = 0.0
 
     def take_damage(self, amount):
         """무적 중이면 무시. 피해를 받았으면 True."""

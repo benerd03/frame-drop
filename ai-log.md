@@ -63,3 +63,11 @@
 - 결과: 시드 42로 가만히 600스텝 실행 시 적 19마리, 두 적 사이 최대 겹침 0.4 px(한 스텝 1회 밀어내기라 약간 남음). 화면 없는 모드로 12초 실행 시 적 24마리. 바뀐 파일 entities/enemies.py, engine/pool_list.py, engine/movement_py.py, engine/collision_v1.py, systems/spawner.py, engine/__init__.py, core/scene.py, engine/render_pygame.py
 - 막힌 점/실패: 없음
 - 내 판단: (작성 필요)
+
+## 2026-11-30 21:33 · M1 4단계: 접촉 피해, 무적, HP 바, 사망과 GAME OVER
+- 단계: 구현
+- 요청(프롬프트 요약): M1 계획 4단계 진행
+- 한 일: enemies_vs_player(v1)가 닿은 적 중 가장 큰 접촉 피해를 돌려주고, 플레이어는 0.5초 무적 동안 피해를 무시함. HP 바 HUD(경험치 바 자리 아래), HP 0이면 GameOverScene으로 넘어가 결과와 "R to restart"를 띄우고 R로 같은 시드의 새 판 시작
+- 결과: 시드 42로 가만히 서 있으면 16.6초에 사망, 피격 20회, 피격 간격 최소 30스텝(=0.5초). R 입력 시 HP 100, 경과 0초인 새 PlayScene 생성 확인. 바뀐 파일 engine/collision_v1.py, engine/__init__.py, entities/player.py, core/scene.py, ui/hud.py, ui/screens.py
+- 막힌 점/실패: 처음엔 무적 시간이 0.5 − 30×(1/60)의 부동소수점 오차로 남아 피격 간격이 31스텝이 됨. 1e-9 미만이면 0으로 맞춰 30스텝으로 고침
+- 내 판단: (작성 필요)

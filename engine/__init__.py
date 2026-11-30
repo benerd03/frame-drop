@@ -24,5 +24,6 @@ def load_engine(version="v1"):
         EnemyPool=pool.EnemyPool,
         move_enemies=movement.move_enemies,
         separate_enemies=collision.separate_enemies,
+        enemies_vs_player=collision.enemies_vs_player,
         Renderer=render.Renderer,
     )

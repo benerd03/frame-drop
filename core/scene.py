@@ -7,7 +7,7 @@ from core.camera import Camera
 from entities.enemies import ENEMY_TYPES
 from entities.player import Player
 from systems.spawner import Spawner
-from ui import screens
+from ui import hud, screens
 
 
 class Scene:
@@ -42,10 +42,11 @@ class PlayScene(Scene):
         self.elapsed = 0.0      # 게임 시간(초). 일시정지 중에는 멈춤
         self.frame = 0          # 진행한 시뮬레이션 스텝 수
         self.paused = False
+        self.game_over = False
 
     @property
     def simulating(self):
-        return not self.paused
+        return not self.paused and not self.game_over
 
     def handle_event(self, event):
         if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
@@ -55,18 +56,43 @@ class PlayScene(Scene):
         """고정 dt 한 스텝. move는 (dx, dy) 입력 방향."""
         eng = self.engine
         player = self.player
-        player.move(move[0], move[1], dt)
-
-        self.spawner.update(dt, self.elapsed, self.enemies, player.x, player.y)
-        eng.move_enemies(self.enemies, player.x, player.y, dt)
-        eng.separate_enemies(self.enemies)
+        enemies = self.enemies
 
         player.update_timers(dt)
-        self.camera.follow(self.player.x, self.player.y)
+        player.move(move[0], move[1], dt)
+
+        self.spawner.update(dt, self.elapsed, enemies, player.x, player.y)
+        eng.move_enemies(enemies, player.x, player.y, dt)
+        eng.separate_enemies(enemies)
+
+        # 여러 마리가 동시에 닿아도 무적 0.5초 동안 한 번만 피해를 받는다.
+        player.take_damage(eng.enemies_vs_player(enemies, player.x, player.y, player.radius))
+
+        self.camera.follow(player.x, player.y)
         self.elapsed += dt
         self.frame += 1
 
+        if not player.alive:
+            self.game_over = True
+            self.next_scene = GameOverScene(self)
+
     def draw(self, screen, renderer):
         renderer.draw_world(self)
+        hud.draw_hud(screen, self)
         if self.paused:
             screens.draw_paused(screen)
+
+
+class GameOverScene(Scene):
+    """멈춘 게임 화면 위에 결과를 띄운다. R로 같은 설정의 새 판을 시작한다."""
+
+    def __init__(self, play):
+        self.play = play
+
+    def handle_event(self, event):
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_r:
+            self.next_scene = PlayScene(self.play.engine, self.play.seed)
+
+    def draw(self, screen, renderer):
+        self.play.draw(screen, renderer)
+        screens.draw_game_over(screen, [f"Survived {hud.format_time(self.play.elapsed)}"])

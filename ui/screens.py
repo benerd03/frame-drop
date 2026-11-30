@@ -28,3 +28,15 @@ def draw_paused(screen):
     h = screen.get_height()
     draw_centered(screen, "PAUSED", 96, h // 2 - 20)
     draw_centered(screen, "ESC to resume", 32, h // 2 + 40)
+
+
+def draw_game_over(screen, lines):
+    """lines: 제목 아래에 보여 줄 결과 줄들."""
+    _dim(screen, 170)
+    h = screen.get_height()
+    draw_centered(screen, "GAME OVER", 110, h // 2 - 70, config.COLOR_HP_BAR)
+    y = h // 2
+    for line in lines:
+        draw_centered(screen, line, 36, y)
+        y += 38
+    draw_centered(screen, "R to restart", 32, y + 24)
