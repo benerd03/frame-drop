@@ -79,3 +79,11 @@
 - 결과: 시드 42 시뮬레이션에서 가만히 서 있으면 29.5초에 사망(처치 30). 큰 원을 그리며 피하면 60초 생존(HP 95, 처치 59, 적 90마리), 시뮬레이션 1스텝 평균 0.29 ms. 적이 760 px이면 조준 안 함, 740 px이면 조준. (1600, 0)의 적은 (−1600, 0)으로 재배치. 바뀐 파일 entities/projectile.py, skills/base.py, skills/packet_shot.py, engine/pool_list.py, engine/movement_py.py, engine/collision_v1.py, engine/__init__.py, engine/render_pygame.py, core/scene.py, ui/hud.py
 - 막힌 점/실패: 없음
 - 내 판단: (작성 필요)
+
+## 2026-11-30 21:52 · M1 6단계: 결정성 테스트와 진행 상황 정리
+- 단계: 정리
+- 요청(프롬프트 요약): M1 계획 6단계 진행, "마지막에 내가 직접 실행하는 방법(.venv 활성화부터 python main.py까지)을 알려줘"
+- 한 일: tests/test_determinism.py(같은 시드·같은 입력 600스텝이면 플레이어·적·투사체·처치 수가 같은지, 다른 시드면 다른지)와 pytest.ini 작성. docs/progress.md에 M1 결과와 남은 문제(밀어내기 잔여 겹침, M2의 관통·다중 조준, v1 부하로 인한 감속) 정리
+- 결과: pytest 2개 통과(0.24초). m1 태그는 사용자가 직접 플레이로 확인한 뒤 붙임. 바뀐 파일 tests/test_determinism.py, pytest.ini, docs/progress.md
+- 막힌 점/실패: 없음
+- 내 판단: (작성 필요)
