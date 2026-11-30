@@ -9,9 +9,11 @@
 
 ## 프로젝트
 - FRAME DROP: 직접 기획한 Python 뱀서류 게임. 상세 기획은 docs/GDD.md, 버전별(v1~v5) 성능 최적화를 비교한다.
-- Python 3.11 이상, pygame-ce. 폴더 구조는 docs/GDD.md의 "기술 구조"를 따른다. 버전(v1~v5)은 engine/ 폴더의 충돌·이동·렌더링 모듈만 교체한다.
+- Python 3.11 이상, pygame-ce. 폴더 구조는 docs/GDD.md의 "기술 구조"를 따른다. 버전(v1~v5)은 engine/ 폴더의 풀 저장소·이동·충돌·렌더링 모듈만 교체한다(조합은 GDD의 모듈 조합 표).
 - 벤치마크 결과는 bench/results/에 CSV로 저장한다. 파일 이름: <버전>_<YYYYMMDD-HHMM>.csv
-  열: version, n_objects, avg_fps, avg_frame_ms, low1_fps
+  열: version, n_objects, total_objects, avg_fps, avg_frame_ms, low1_fps
+  (n_objects = 단계 목표 적 수, total_objects = 측정 구간의 실제 총 오브젝트 수 평균)
+- 기본 브랜치는 main. 마일스톤 태그는 m1~m6, 버전 태그는 v1~v5.
 
 ## AI 활용 기록 (반드시 지킬 것)
 의미 있는 작업 단위(기능 추가, 버그 수정, 최적화, 설계 결정, 실패 후 방향 전환)가 끝날 때마다
