@@ -1,0 +1,22 @@
+"""버전 교체 지점.
+
+GDD "기술 구조"의 모듈 조합 표대로 풀 저장소·이동·충돌·렌더링 모듈을 묶어 돌려준다.
+게임 코드는 이 묶음(Engine)만 통해 엔진 모듈을 쓴다.
+"""
+from types import SimpleNamespace
+
+# 구현된 버전만 둔다. v2~v4는 M4, v5는 M6에서 추가한다.
+SUPPORTED_VERSIONS = ("v1",)
+
+
+def load_engine(version="v1"):
+    if version not in SUPPORTED_VERSIONS:
+        raise ValueError(f"아직 구현하지 않은 버전: {version} (지원: {SUPPORTED_VERSIONS})")
+
+    if version == "v1":
+        from engine import render_pygame as render
+
+    return SimpleNamespace(
+        name=version,
+        Renderer=render.Renderer,
+    )

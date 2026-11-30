@@ -1,0 +1,61 @@
+"""장면: PlayScene(게임 상태와 시뮬레이션), GameOverScene."""
+import random
+
+import pygame
+
+from core.camera import Camera
+from entities.player import Player
+from ui import screens
+
+
+class Scene:
+    next_scene = None  # 값이 있으면 Game이 장면을 바꾼다
+
+    @property
+    def simulating(self):
+        """True면 Game이 고정 dt 스텝을 진행한다."""
+        return False
+
+    def handle_event(self, event):
+        pass
+
+    def step(self, dt, move):
+        pass
+
+    def draw(self, screen, renderer):
+        pass
+
+
+class PlayScene(Scene):
+    """시뮬레이션 상태. 화면 없이도 step()만으로 돌릴 수 있다(테스트용)."""
+
+    def __init__(self, engine, seed=None):
+        self.engine = engine
+        self.seed = seed
+        self.rng = random.Random(seed)
+        self.player = Player()
+        self.camera = Camera()
+        self.elapsed = 0.0      # 게임 시간(초). 일시정지 중에는 멈춤
+        self.frame = 0          # 진행한 시뮬레이션 스텝 수
+        self.paused = False
+
+    @property
+    def simulating(self):
+        return not self.paused
+
+    def handle_event(self, event):
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+            self.paused = not self.paused
+
+    def step(self, dt, move=(0, 0)):
+        """고정 dt 한 스텝. move는 (dx, dy) 입력 방향."""
+        self.player.move(move[0], move[1], dt)
+        self.player.update_timers(dt)
+        self.camera.follow(self.player.x, self.player.y)
+        self.elapsed += dt
+        self.frame += 1
+
+    def draw(self, screen, renderer):
+        renderer.draw_world(self)
+        if self.paused:
+            screens.draw_paused(screen)

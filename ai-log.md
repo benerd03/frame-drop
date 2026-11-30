@@ -47,3 +47,11 @@
 - 결과: 바뀐 파일 docs/GDD.md, config.py, requirements.txt, .gitignore, 각 패키지 __init__.py
 - 막힌 점/실패: 이 PC는 python 명령이 PATH에 없어 py -3(Python 3.13.15)으로 venv를 만듦
 - 내 판단: (작성 필요)
+
+## 2026-11-30 21:16 · M1 2단계: 창, 고정 dt 루프, 카메라, 플레이어 이동, 일시정지
+- 단계: 구현
+- 요청(프롬프트 요약): M1 계획 2단계 진행 ("단계마다 커밋하고")
+- 한 일: Game에 고정 dt(1/60초) 누적 루프를 만들고 한 프레임 누적 상한을 0.25초로 둠. PlayScene은 화면 없이 step(dt, move)만으로 돌 수 있게 시뮬레이션 상태를 가짐. Camera(플레이어 추적), Player(이동·무적 타이머·피해), 격자 배경 렌더러, ESC PAUSED 오버레이, engine.load_engine(v1만 지원) 작성
+- 결과: 화면 없는 모드(SDL dummy)로 3초 실행 시 시뮬레이션 181스텝, 1.5초 동안 오른쪽 이동 거리 약 300 px(200 px/초와 일치). --version v2는 인자 오류로 거부됨. 바뀐 파일 main.py, core/game.py, core/scene.py, core/camera.py, entities/base.py, entities/player.py, engine/__init__.py, engine/render_pygame.py, ui/screens.py
+- 막힌 점/실패: 없음
+- 내 판단: (작성 필요)

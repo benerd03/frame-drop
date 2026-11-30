@@ -1,0 +1,33 @@
+"""v1~v3 렌더링: pygame 도형 그리기."""
+import pygame
+
+import config
+
+
+class Renderer:
+    def __init__(self, screen):
+        self.screen = screen
+
+    def draw_world(self, scene):
+        cam = scene.camera
+        ox, oy = cam.offset
+        self._draw_grid(ox, oy)
+        self._draw_player(scene.player, ox, oy)
+
+    def _draw_grid(self, ox, oy):
+        screen = self.screen
+        screen.fill(config.COLOR_BG)
+        g = config.GRID_SIZE
+        w, h = screen.get_size()
+        start_x = int(ox % g)
+        start_y = int(oy % g)
+        for x in range(start_x, w, g):
+            pygame.draw.line(screen, config.COLOR_GRID, (x, 0), (x, h))
+        for y in range(start_y, h, g):
+            pygame.draw.line(screen, config.COLOR_GRID, (0, y), (w, y))
+
+    def _draw_player(self, player, ox, oy):
+        # 무적 중에는 깜빡여서 피격을 알린다.
+        blink = player.invuln > 0 and int(player.invuln * 20) % 2 == 0
+        color = config.COLOR_PLAYER_HURT if blink else player.color
+        pygame.draw.circle(self.screen, color, (player.x + ox, player.y + oy), player.radius)
