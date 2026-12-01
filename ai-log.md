@@ -215,3 +215,11 @@
 - 결과: bench/results/v1_20261201-1206.csv, 총 412초. avg_fps 100마리 341.54 / 500마리 34.18 / 1,000마리 9.15 / 2,000마리 2.33, low1_fps 203.57 / 22.35 / 7.41 / 1.98, avg_frame_ms 2.928 / 29.255 / 109.316 / 429.988
 - 막힌 점/실패: 없음. 1,000마리 이상에서 total_objects가 적+드론 수와 같음(탄이 생성 스텝에 바로 명중해 측정 시점 투사체 0)
 - 내 판단: (작성 필요)
+
+## 2026-12-01 12:22 · M3-2 LOAD 계산과 개발자 상태 HUD
+- 단계: 구현
+- 요청(프롬프트 요약): M3 2번 "LOAD 계산과 개발자 상태 HUD"
+- 한 일: LoadMonitor(값, 100% 이상 연속 프레임 수, boss_ready, 보스전 중 게이지 100 고정, 처치 시 cap ×1.5, 상태 글자·색)를 만들고 PlayScene·BenchScene 스텝 끝에서 갱신. HUD 오른쪽 위에 LOAD 게이지와 "개발자: 평온/불안/패닉/보스전". 벤치마크 측정의 오브젝트 수는 LoadMonitor 값을 다시 씀
+- 결과: pytest 32개 통과(새 test_load.py 14개: 계산식, 29/30프레임 판정, 끊기면 초기화, 보스전 고정, cap 400→600→900, 상태 경계). 적 250마리 장면에서 LOAD 63%·불안 표시를 이미지로 확인. 바뀐 파일 systems/load_monitor.py, core/scene.py, bench/benchmark.py, ui/hud.py, config.py, tests/test_load.py
+- 막힌 점/실패: 없음
+- 내 판단: (작성 필요)

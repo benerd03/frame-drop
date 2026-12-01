@@ -102,6 +102,18 @@ PACKET_LIFETIME = 1.5
 PACKET_RANGE = PACKET_SPEED * PACKET_LIFETIME   # 750 px
 PROJECTILE_RADIUS = 4
 
+# ── LOAD와 개발자 상태 ───────────────────────────────
+LOAD_CAP_START = 400
+LOAD_CAP_MULT = 1.5          # 중간보스를 잡을 때마다
+LOAD_TRIGGER_FRAMES = 30     # LOAD 100% 이상이 이만큼 이어지면 중간보스(0.5초)
+# (하한 %, 상태 글자, 게이지 색). 보스전 중에는 LOAD_STATE_BOSS
+LOAD_STATES = (
+    (0, "평온", (90, 220, 140)),
+    (50, "불안", (242, 177, 59)),
+    (80, "패닉", (232, 85, 58)),
+)
+LOAD_STATE_BOSS = ("보스전", (255, 59, 92))
+
 # ── 벤치마크 ─────────────────────────────────────────
 BENCH_STAGES = (100, 500, 1000, 2000, 5000)  # 단계별 유지할 적 수
 BENCH_WARMUP_FRAMES = 120    # 단계마다 버리는 프레임
@@ -123,6 +135,7 @@ COLOR_PROJECTILE = (160, 255, 170)
 COLOR_SLIME = (255, 140, 50)
 COLOR_HP_BAR = (220, 60, 60)
 COLOR_HP_BAR_BG = (50, 20, 20)
+COLOR_LOAD_BAR_BG = (40, 30, 34)
 COLOR_TEXT = (230, 230, 230)
 COLOR_TEXT_DIM = (150, 155, 165)
 COLOR_PICKUP = (90, 190, 255)

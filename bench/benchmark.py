@@ -66,6 +66,7 @@ class BenchScene(PlayScene):
         self._place_player()
         self.kills += len(self.update_world(dt))
         self.refill()
+        self.load.update(count_objects(self))  # LOAD 계산은 켠다(보스 판정은 하지 않음)
         self.frame += 1
 
 
@@ -114,7 +115,7 @@ def _measure_stage(scene, n, screen, renderer, stats, version):
             if event.type == pygame.QUIT:
                 raise Aborted
         scene.step(config.SIM_DT)
-        objects = count_objects(scene)
+        objects = scene.load.objects  # 이번 스텝 끝의 count_objects 값
         renderer.draw_world(scene)
         phase = "warmup" if f < config.BENCH_WARMUP_FRAMES else "measure"
         hud.draw_bench_hud(screen, scene, f"BENCH {version}  {n} enemies  {phase} {f + 1}/{total}")

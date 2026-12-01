@@ -13,6 +13,7 @@ from skills import SKILL_TYPES
 from skills.packet_shot import PacketShot
 from systems.augment import roll_choices
 from systems.experience import Experience, PickupField
+from systems.load_monitor import LoadMonitor, count_objects
 from systems.spawner import Spawner
 from ui import hud, screens
 from ui.levelup_menu import LevelUpMenu
@@ -56,6 +57,7 @@ class PlayScene(Scene):
         self.passives = []
         self.hack_zone = (0.0, 0.0)  # (반경, 감속률). 해킹 스킬이 매 스텝 채운다
         self.spawner = Spawner(self.rng)
+        self.load = LoadMonitor()
         self.kills = 0
         self.elapsed = 0.0      # 게임 시간(초). 일시정지·레벨업 창 중에는 멈춤
         self.frame = 0          # 진행한 시뮬레이션 스텝 수
@@ -159,6 +161,7 @@ class PlayScene(Scene):
 
         gained = self.pickups.update(dt, player.x, player.y, player.radius, player.absorb_radius)
 
+        self.load.update(count_objects(self))
         self.camera.follow(player.x, player.y)
         self.elapsed += dt
         self.frame += 1

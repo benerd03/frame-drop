@@ -1,4 +1,4 @@
-"""HUD: 상단 경험치 바와 레벨, HP 바, 보유 스킬·패시브(글자), 경과 시간."""
+"""HUD: 상단 경험치 바와 레벨, HP 바, 보유 스킬·패시브(글자), 경과 시간, LOAD 게이지."""
 import pygame
 
 import config
@@ -8,6 +8,8 @@ XP_BAR_H = 14
 HP_BAR_POS = (16, 28)
 HP_BAR_SIZE = (240, 16)
 LIST_TOP = 54
+LOAD_BAR_SIZE = (220, 16)
+LOAD_BAR_TOP = 28
 
 
 def format_time(seconds):
@@ -20,12 +22,14 @@ def draw_hud(screen, scene):
     _draw_hp_bar(screen, scene.player)
     _draw_owned(screen, scene)
     _draw_time(screen, scene.elapsed)
+    _draw_load(screen, scene.load)
 
 
 def draw_bench_hud(screen, scene, status):
     """벤치마크 HUD: 경험치·타이머 대신 단계 진행 글자를 가운데 위에."""
     _draw_hp_bar(screen, scene.player)
     _draw_owned(screen, scene)
+    _draw_load(screen, scene.load)
     surf = font(32).render(status, True, config.COLOR_TEXT)
     screen.blit(surf, surf.get_rect(midtop=(screen.get_width() // 2, 24)))
 
@@ -72,3 +76,20 @@ def _draw_owned(screen, scene):
 def _draw_time(screen, elapsed):
     surf = font(40).render(format_time(elapsed), True, config.COLOR_TEXT)
     screen.blit(surf, surf.get_rect(midtop=(screen.get_width() // 2, 24)))
+
+
+def _draw_load(screen, load):
+    """오른쪽 위: LOAD 게이지(상태 색)와 개발자 상태 글자."""
+    w, h = LOAD_BAR_SIZE
+    x = screen.get_width() - w - 16
+    y = LOAD_BAR_TOP
+    label, color = load.state
+    pygame.draw.rect(screen, config.COLOR_LOAD_BAR_BG, (x, y, w, h))
+    fill = int(w * load.display_value / 100.0)
+    if fill > 0:
+        pygame.draw.rect(screen, color, (x, y, fill, h))
+    pygame.draw.rect(screen, config.COLOR_TEXT, (x, y, w, h), 1)
+    text = font(22).render(f"LOAD {load.display_value:3.0f}%", True, config.COLOR_TEXT)
+    screen.blit(text, text.get_rect(topright=(x - 8, y)))
+    state = kfont(17, bold=True).render(f"개발자: {label}", True, color)
+    screen.blit(state, state.get_rect(topright=(x + w, y + h + 4)))
