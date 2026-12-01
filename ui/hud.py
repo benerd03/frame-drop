@@ -25,6 +25,7 @@ def draw_hud(screen, scene):
     _draw_load(screen, scene.load)
     if scene.boss is not None:
         _draw_boss_bar(screen, scene.boss)
+    _draw_consumable(screen, scene.consumable)
 
 
 def draw_bench_hud(screen, scene, status):
@@ -110,3 +111,21 @@ def _draw_boss_bar(screen, boss):
     label = kfont(16, bold=True).render(f"개발자 ({boss.order}차)  {max(0, int(boss.hp))} / {boss.max_hp}",
                                         True, config.COLOR_TEXT)
     screen.blit(label, label.get_rect(midbottom=(screen.get_width() // 2, y - 2)))
+
+
+def _draw_consumable(screen, item):
+    """아래 가운데: 보관 중인 일회용과 "SPACE". 비어 있으면 흐리게 빈 칸."""
+    w, h = 220, 40
+    x = (screen.get_width() - w) // 2
+    y = screen.get_height() - h - 14
+    back = pygame.Surface((w, h), pygame.SRCALPHA)
+    back.fill((0, 0, 0, 150))
+    screen.blit(back, (x, y))
+    border = config.COLOR_CONSUMABLE_TEXT if item else config.COLOR_TEXT_DIM
+    pygame.draw.rect(screen, border, (x, y, w, h), 1)
+    key = font(22).render("SPACE", True, config.COLOR_TEXT_DIM)
+    screen.blit(key, key.get_rect(midleft=(x + 12, y + h // 2)))
+    text = item.name if item else "-"
+    color = config.COLOR_CONSUMABLE_TEXT if item else config.COLOR_TEXT_DIM
+    name = kfont(20, bold=True).render(text, True, color)
+    screen.blit(name, name.get_rect(midright=(x + w - 14, y + h // 2)))

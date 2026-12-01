@@ -51,6 +51,9 @@ class Developer:
             return 0
 
         boss = self.boss
+        if not boss.alive:  # 스텝 사이에 죽은 경우(포맷)
+            self._on_killed(scene)
+            return 0
         boss.update(dt, scene)
         self._player_projectiles_vs_boss(scene.projectiles, boss)
         touch = self._boss_vs_player(scene, boss)

@@ -34,6 +34,9 @@ PICKUP_PULL_SPEED = 400.0    # 흡수 반경 안 데이터 조각이 끌려오�
 MAX_SKILL_SLOTS = 6
 RECOVER_HP_AMOUNT = 30       # 모두 만레벨일 때의 회복량
 AUGMENT_CHOICES = 3
+CONSUMABLE_CHANCE = 0.15     # 보관 칸이 비었을 때 선택지 1개가 일회용일 확률
+FORMAT_BOSS_DAMAGE_RATIO = 0.10  # 포맷: 보스 최대 HP의 10% (연산 강화 미적용)
+BACKUP_HEAL_RATIO = 0.5      # 백업 복원: 최대 HP의 50% 회복
 
 # ── 적: 글리치 슬라임 ────────────────────────────────
 SLIME_HP = 10
@@ -171,6 +174,7 @@ COLOR_XP_BAR = (90, 190, 255)
 COLOR_XP_BAR_BG = (20, 35, 55)
 COLOR_SKILL_TEXT = (140, 240, 160)
 COLOR_PASSIVE_TEXT = (160, 200, 255)
+COLOR_CONSUMABLE_TEXT = (255, 230, 140)
 COLOR_CARD_BG = (30, 34, 46)
 COLOR_CARD_BORDER = (90, 100, 120)
 COLOR_CARD_HOVER = (140, 240, 160)

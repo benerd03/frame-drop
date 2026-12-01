@@ -112,3 +112,105 @@ def test_passive_effects_stack_as_specified():
     assert abs(p.damage_mult - 1.5) < 1e-12
     assert abs(p.speed - 280.0) < 1e-9
     assert abs(p.absorb_radius - 180.0) < 1e-9
+
+
+# ── 일회용 (규칙 2, M3) ─────────────────────────────────
+import config  # noqa: E402
+from core.scene import PlayScene  # noqa: E402
+from engine import load_engine  # noqa: E402
+from systems.augment import CONSUMABLE_TYPES, BackupRestore, Consumable, Format  # noqa: E402
+
+
+def _consumables(choices):
+    return [a for a in choices if isinstance(a, Consumable)]
+
+
+def test_consumable_at_most_one_and_about_15_percent():
+    st, pt = _skill_types(4), _passive_types(5)
+    hits = 0
+    rolls = 2000
+    for seed in range(rolls):
+        ch = roll_choices(random.Random(seed), [st[0]()], [], st, pt, consumable_types=CONSUMABLE_TYPES)
+        assert len(ch) == 3
+        c = _consumables(ch)
+        assert len(c) <= 1
+        hits += len(c)
+    assert 0.12 < hits / rolls < 0.18
+
+
+def test_no_consumable_when_slot_full():
+    st, pt = _skill_types(4), _passive_types(5)
+    for seed in range(300):
+        ch = roll_choices(random.Random(seed), [st[0]()], [], st, pt, consumable_types=())
+        assert not _consumables(ch)
+
+
+def test_both_consumables_appear():
+    st, pt = _skill_types(4), _passive_types(5)
+    seen = set()
+    for seed in range(500):
+        for a in roll_choices(random.Random(seed), [], [], st, pt, consumable_types=CONSUMABLE_TYPES):
+            seen.add(type(a))
+    assert {Format, BackupRestore} <= seen
+
+
+def test_same_seed_same_consumable_rolls():
+    st, pt = _skill_types(4), _passive_types(5)
+    a = [type(x) for x in roll_choices(random.Random(7), [], [], st, pt, consumable_types=CONSUMABLE_TYPES)]
+    b = [type(x) for x in roll_choices(random.Random(7), [], [], st, pt, consumable_types=CONSUMABLE_TYPES)]
+    assert a == b
+
+
+def _scene():
+    return PlayScene(load_engine("v1"), 1)
+
+
+def test_consumable_goes_to_slot_and_space_uses_it():
+    scene = _scene()
+    scene.player.hp = 10
+    BackupRestore().apply(scene)
+    assert isinstance(scene.consumable, BackupRestore)
+    scene.use_consumable()
+    assert scene.consumable is None and scene.player.hp == 60  # 최대 HP 100의 50%
+    scene.use_consumable()  # 빈 칸이면 아무 일도 없다
+    assert scene.player.hp == 60
+
+
+def test_backup_restore_capped_at_max():
+    scene = _scene()
+    scene.player.hp = 90
+    BackupRestore().use(scene)
+    assert scene.player.hp == scene.player.max_hp
+
+
+def test_format_kills_on_screen_enemies_and_drops_xp():
+    scene = _scene()
+    scene.enemies.spawn(0, 100.0, 100.0)     # 화면 안
+    scene.enemies.spawn(0, -600.0, 300.0)    # 화면 안(가장자리 근처)
+    scene.enemies.spawn(0, 900.0, 0.0)       # 화면 밖
+    Format().use(scene)
+    assert scene.enemies.count == 1 and scene.enemies.x[0] == 900.0
+    assert scene.kills == 2 and scene.pickups.count == 2
+
+
+def test_format_hits_boss_for_10_percent_without_compute_bonus():
+    scene = _scene()
+    scene.player.damage_mult = 1.5  # 연산 강화가 있어도
+    scene.developer.begin(scene)
+    for _ in range(60):
+        scene.step(config.SIM_DT)
+    boss = scene.boss
+    boss.hp = boss.max_hp
+    Format().use(scene)
+    assert boss.hp == boss.max_hp - 50
+
+
+def test_format_can_kill_boss():
+    scene = _scene()
+    scene.developer.begin(scene)
+    for _ in range(60):
+        scene.step(config.SIM_DT)
+    scene.boss.hp = 10
+    Format().use(scene)
+    scene.step(config.SIM_DT)
+    assert scene.boss is None and scene.load.cap == 600

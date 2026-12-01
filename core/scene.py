@@ -11,7 +11,7 @@ from entities.projectile import BOSS_PROJECTILE_TYPES, PROJECTILE_TYPES
 from passives import PASSIVE_TYPES
 from skills import SKILL_TYPES
 from skills.packet_shot import PacketShot
-from systems.augment import roll_choices
+from systems.augment import CONSUMABLE_TYPES, roll_choices
 from systems.developer import Developer
 from systems.experience import Experience, PickupField
 from systems.load_monitor import LoadMonitor, count_objects
@@ -68,6 +68,7 @@ class PlayScene(Scene):
         self.game_over = False
         self.pending_levelups = 0
         self.menu = None        # 떠 있는 LevelUpMenu
+        self.consumable = None  # 보관 칸(일회용 1개)
 
     @property
     def simulating(self):
@@ -91,6 +92,8 @@ class PlayScene(Scene):
             return
         if event.key == pygame.K_ESCAPE:
             self.paused = not self.paused
+        elif event.key == pygame.K_SPACE and not self.paused:
+            self.use_consumable()
         elif event.key == pygame.K_F5 and self.dev and not self.paused:
             self.gain_xp(self.exp.needed - self.exp.xp)
         elif event.key == pygame.K_F6 and self.dev and not self.paused:
@@ -111,7 +114,8 @@ class PlayScene(Scene):
 
     def _open_menu(self):
         choices = roll_choices(self.augment_rng, self.skills, self.passives,
-                               SKILL_TYPES, PASSIVE_TYPES)
+                               SKILL_TYPES, PASSIVE_TYPES,
+                               consumable_types=CONSUMABLE_TYPES if self.consumable is None else ())
         level = self.exp.level - self.pending_levelups + 1
         self.menu = LevelUpMenu(choices, level, remaining=self.pending_levelups - 1)
 
@@ -122,6 +126,31 @@ class PlayScene(Scene):
         self.pending_levelups -= 1
         if self.pending_levelups:
             self._open_menu()
+
+    # ── 일회용 ────────────────────────────────────────
+    def use_consumable(self):
+        """보관 중인 일회용을 쓰고 칸을 비운다. 비어 있으면 아무 일도 없다."""
+        item, self.consumable = self.consumable, None
+        if item is not None:
+            item.use(self)
+
+    def format_screen(self):
+        """포맷: 화면 안의 일반 적을 전부 처치(경험치는 떨어뜨림), 보스에게 최대 HP의 10% 피해."""
+        enemies, cam = self.enemies, self.camera
+        hw, hh = config.SCREEN_W / 2, config.SCREEN_H / 2
+        xs, ys, rs, hps = enemies.x, enemies.y, enemies.radius, enemies.hp
+        for i in range(enemies.count):
+            if abs(xs[i] - cam.x) <= hw + rs[i] and abs(ys[i] - cam.y) <= hh + rs[i]:
+                hps[i] = 0
+        self._collect_dead(enemies.remove_dead())
+        if self.boss is not None:
+            self.boss.take_damage(self.boss.max_hp * config.FORMAT_BOSS_DAMAGE_RATIO)
+
+    def _collect_dead(self, dead):
+        """죽은 적마다 처치 수를 세고 데이터 조각을 떨어뜨린다."""
+        for x, y, kind in dead:
+            self.kills += 1
+            self.pickups.add(x, y, ENEMY_TYPES[kind].xp)
 
     def on_passives_changed(self):
         """패시브를 얻거나 레벨업했을 때 능력치를 다시 계산한다."""
@@ -175,9 +204,7 @@ class PlayScene(Scene):
 
         if self.developer.spawning_allowed:
             self.spawner.update(dt, self.elapsed, self.enemies, player.x, player.y)
-        for x, y, kind in self.update_world(dt):
-            self.kills += 1
-            self.pickups.add(x, y, ENEMY_TYPES[kind].xp)
+        self._collect_dead(self.update_world(dt))
 
         gained = self.pickups.update(dt, player.x, player.y, player.radius, player.absorb_radius)
 

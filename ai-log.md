@@ -231,3 +231,11 @@
 - 결과: pytest 44개 통과(새 test_boss.py 12개: 차수 표, 탄 상한 60, 핫픽스 조준, 29/30프레임 등장과 1초 연출, 처치 보상(cap 600, Lv4, 창 3번, 적 0, 경험치 없음), 2차 HP 1000, 조준·LOAD, 탄 피해). 실제 창에서 --dev F6 4초 실행해 보스전 진입과 보스 HP 감소(500→470) 확인, 보스전 화면을 이미지로 확인. 바뀐 파일 entities/boss.py, systems/developer.py, entities/projectile.py, core/scene.py, systems/experience.py, systems/load_monitor.py, skills/base.py, skills/hack.py, engine/render_pygame.py, ui/hud.py, config.py, docs/GDD.md, tests/test_boss.py
 - 막힌 점/실패: 없음. 일반 플레이에서 실제로 LOAD 100%까지 가는 판(4~6분)은 아직 직접 플레이로 확인하지 않음
 - 내 판단: (작성 필요)
+
+## 2026-12-01 12:52 · M3-4 일회용 증강(포맷, 백업 복원)
+- 단계: 구현
+- 요청(프롬프트 요약): M3 4번 "일회용 증강(포맷, 백업 복원)"
+- 한 일: Consumable(Augment)와 Format·BackupRestore를 추가하고 roll_choices에 규칙 2(보관 칸이 비었을 때만 15%, 최대 1개, 마지막 자리)를 넣음. 보관 칸 1개와 Space 사용, 포맷의 화면 안 판정은 카메라 기준, 죽은 적 처리(처치 수·데이터 조각)는 _collect_dead로 스텝과 공유. 포맷으로 보스가 스텝 사이에 죽으면 다음 스텝에서 처치 보상. HUD 아래 가운데 보관 칸
+- 결과: pytest 53개 통과(test_augment.py에 9개 추가: 최대 1개·2,000회 중 비율 12~18%, 보관 중 제외, 2종 모두 나옴, 같은 시드 같은 결과, Space 사용과 칸 비움, 회복 상한, 포맷 화면 안만 처치·경험치, 보스 10%(연산 강화 무시), 포맷으로 보스 처치). Space 이벤트로 적 10→2 확인, 보관 칸 그림 확인. 바뀐 파일 systems/augment.py, core/scene.py, systems/developer.py, ui/hud.py, config.py, tests/test_augment.py
+- 막힌 점/실패: 없음. 규칙 2가 증강 난수를 하나 더 쓰므로 M2 때와 같은 시드라도 레벨업 선택지가 달라짐(결정성 테스트는 통과)
+- 내 판단: (작성 필요)
