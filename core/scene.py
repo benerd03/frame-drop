@@ -112,7 +112,7 @@ class PlayScene(Scene):
     def hit_player(self, damage):
         """플레이어가 받는 모든 피해의 입구. 무적이면 무시, 방화벽 실드가 있으면 먼저 막는다."""
         player = self.player
-        if damage <= 0 or player.invuln > 0 or not player.alive:
+        if damage <= 0 or player.invincible or player.invuln > 0 or not player.alive:
             return
         for skill in self.skills:
             if skill.key == "firewall" and skill.block(self):
@@ -120,17 +120,16 @@ class PlayScene(Scene):
         player.take_damage(damage)
 
     # ── 시뮬레이션 ────────────────────────────────────
-    def step(self, dt, move=(0, 0)):
-        """고정 dt 한 스텝. move는 (dx, dy) 입력 방향."""
+    def update_world(self, dt):
+        """일반 플레이와 벤치마크가 함께 쓰는 부분: 스킬, 이동, 충돌, 제거, 재배치.
+
+        죽은 적의 (x, y, kind) 목록을 돌려준다.
+        """
         eng = self.engine
         player = self.player
         enemies = self.enemies
         projectiles = self.projectiles
 
-        player.update_timers(dt)
-        player.move(move[0], move[1], dt)
-
-        self.spawner.update(dt, self.elapsed, enemies, player.x, player.y)
         for skill in self.skills:
             skill.update(dt, self)
 
@@ -142,11 +141,21 @@ class PlayScene(Scene):
         # 여러 마리가 동시에 닿아도 무적 0.5초 동안 한 번만 피해를 받는다.
         self.hit_player(eng.enemies_vs_player(enemies, player.x, player.y, player.radius))
 
-        for x, y, kind in enemies.remove_dead():
-            self.kills += 1
-            self.pickups.add(x, y, ENEMY_TYPES[kind].xp)
+        dead = enemies.remove_dead()
         projectiles.remove_dead()
         eng.relocate_far_enemies(enemies, player.x, player.y, config.RELOCATE_DISTANCE)
+        return dead
+
+    def step(self, dt, move=(0, 0)):
+        """고정 dt 한 스텝. move는 (dx, dy) 입력 방향."""
+        player = self.player
+        player.update_timers(dt)
+        player.move(move[0], move[1], dt)
+
+        self.spawner.update(dt, self.elapsed, self.enemies, player.x, player.y)
+        for x, y, kind in self.update_world(dt):
+            self.kills += 1
+            self.pickups.add(x, y, ENEMY_TYPES[kind].xp)
 
         gained = self.pickups.update(dt, player.x, player.y, player.radius, player.absorb_radius)
 

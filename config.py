@@ -102,6 +102,17 @@ PACKET_LIFETIME = 1.5
 PACKET_RANGE = PACKET_SPEED * PACKET_LIFETIME   # 750 px
 PROJECTILE_RADIUS = 4
 
+# ── 벤치마크 ─────────────────────────────────────────
+BENCH_STAGES = (100, 500, 1000, 2000, 5000)  # 단계별 유지할 적 수
+BENCH_WARMUP_FRAMES = 120    # 단계마다 버리는 프레임
+BENCH_MEASURE_FRAMES = 600   # 단계마다 측정하는 프레임
+BENCH_ORBIT_RADIUS = 50.0    # 플레이어가 도는 원의 반지름(원점 중심)
+BENCH_SEED = 42
+BENCH_RESULTS_DIR = "bench/results"
+
+# ── 디버그 ───────────────────────────────────────────
+DEBUG_AVG_FRAMES = 60        # F3 표시의 FPS·프레임 시간 평균 구간
+
 # ── 색 ───────────────────────────────────────────────
 COLOR_BG = (14, 16, 22)
 COLOR_GRID = (28, 32, 42)

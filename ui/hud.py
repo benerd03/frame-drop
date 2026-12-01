@@ -22,6 +22,14 @@ def draw_hud(screen, scene):
     _draw_time(screen, scene.elapsed)
 
 
+def draw_bench_hud(screen, scene, status):
+    """벤치마크 HUD: 경험치·타이머 대신 단계 진행 글자를 가운데 위에."""
+    _draw_hp_bar(screen, scene.player)
+    _draw_owned(screen, scene)
+    surf = font(32).render(status, True, config.COLOR_TEXT)
+    screen.blit(surf, surf.get_rect(midtop=(screen.get_width() // 2, 24)))
+
+
 def _draw_xp_bar(screen, exp):
     w = screen.get_width()
     pygame.draw.rect(screen, config.COLOR_XP_BAR_BG, (0, 0, w, XP_BAR_H))

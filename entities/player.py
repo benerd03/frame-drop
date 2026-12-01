@@ -18,6 +18,7 @@ class Player(GameObject):
         self.cooldown_mult = 1.0  # 오버클럭
         self.damage_mult = 1.0    # 연산 강화
         self.invuln = 0.0  # 남은 무적 시간(초)
+        self.invincible = False  # 벤치마크용: 모든 피해 무시
 
     def apply_passives(self, passives):
         """보유 패시브 레벨로 능력치를 다시 계산한다. 최대 HP가 늘면 늘어난 만큼 회복한다."""

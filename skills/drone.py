@@ -48,6 +48,9 @@ class Drone(Skill):
         if fired:
             self.timer += interval * player.cooldown_mult
 
+    def load_count(self):
+        return self.stats[0]  # 드론은 상시 1대씩 센다
+
     def shapes(self, scene):
         p = scene.player
         return [(x, y, config.DRONE_RADIUS, config.COLOR_DRONE, 0)

@@ -199,3 +199,11 @@
 - 결과: separate_enemies 1회 실측 — 적 1,000마리 99.0 ms, 2,000마리 423.1 ms, 5,000마리 2,750.1 ms (5,000 단계 720프레임 ≈ 33분). 바뀐 파일 docs/GDD.md, ai-log.md
 - 막힌 점/실패: 없음
 - 내 판단: (작성 필요)
+
+## 2026-12-01 12:10 · M3-1 벤치마크 모드와 F3 디버그
+- 단계: 구현
+- 요청(프롬프트 요약): M3 1번 "벤치마크 모드 + CSV + F3 디버그 표시 (가장 먼저. 끝나면 바로 v1 측정을 실행해서 결과를 표로 보여줘)"
+- 한 일: PlayScene.step에서 스킬·이동·충돌·제거·재배치를 update_world()로 빼서 일반 플레이와 벤치마크가 같은 코드를 쓰게 함(일반 플레이 순서는 그대로). bench/benchmark.py에 BenchScene(무적, 원점 중심 50 px 원 궤도, 패킷 샷·드론 Lv5, 목표 수 유지)과 측정 루프·집계(summarize)·CSV 저장, main.py에 --bench·--stages·--profile. systems/load_monitor.count_objects(적+투사체+드론), ui/debug.py F3 표시(FPS·ms·오브젝트·버전)
+- 결과: pytest 18개 통과(새 test_bench.py 4개). 100마리 1단계 시험 실행에서 CSV 저장 확인(scratchpad에 저장, 저장소에는 넣지 않음). 바뀐 파일 main.py, config.py, core/game.py, core/scene.py, entities/player.py, skills/base.py, skills/drone.py, bench/, systems/load_monitor.py, ui/debug.py, ui/hud.py, tests/test_bench.py
+- 막힌 점/실패: 없음
+- 내 판단: (작성 필요)

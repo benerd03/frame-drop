@@ -54,6 +54,10 @@ class Skill:
     def update(self, dt, scene):
         raise NotImplementedError
 
+    def load_count(self):
+        """LOAD에 상시로 세는 개체 수(드론 등). 기본 0."""
+        return 0
+
     def shapes(self, scene):
         """그릴 도형 목록: (x, y, 반지름, 색, 두께) — 두께 0이면 채운 원. 렌더러가 버전별로 그린다."""
         return ()

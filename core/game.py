@@ -4,6 +4,8 @@ import pygame
 import config
 from core.scene import PlayScene
 from engine import load_engine
+from systems.load_monitor import count_objects
+from ui.debug import FrameStats, draw_debug
 
 
 def read_move():
@@ -24,17 +26,22 @@ class Game:
         self.renderer = self.engine.Renderer(self.screen)
         self.seed = seed
         self.scene = PlayScene(self.engine, seed, dev)
+        self.show_debug = False
+        self.stats = FrameStats()
 
     def run(self):
         accumulator = 0.0
         running = True
         while running:
-            frame_time = self.clock.tick(config.FPS_LIMIT) / 1000.0
-            frame_time = min(frame_time, config.MAX_FRAME_TIME)
+            raw_time = self.clock.tick(config.FPS_LIMIT) / 1000.0
+            self.stats.add(raw_time)
+            frame_time = min(raw_time, config.MAX_FRAME_TIME)
 
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     running = False
+                elif event.type == pygame.KEYDOWN and event.key == pygame.K_F3:
+                    self.show_debug = not self.show_debug
                 else:
                     self.scene.handle_event(event)
 
@@ -52,6 +59,9 @@ class Game:
                 accumulator = 0.0
 
             self.scene.draw(self.screen, self.renderer)
+            if self.show_debug:
+                play = getattr(self.scene, "play", self.scene)  # GameOverScene은 멈춘 판을 가진다
+                draw_debug(self.screen, self.stats, count_objects(play), self.engine.name)
             pygame.display.flip()
 
         pygame.quit()
