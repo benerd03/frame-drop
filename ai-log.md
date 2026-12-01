@@ -247,3 +247,11 @@
 - 결과: pytest 56개 통과(이펙트 수명·LOAD 포함, 방화벽 파문, 명중 섬광 3개 추가, 벤치마크 테스트에 이펙트 포함). 실제 창에서 F12로 섬광 4개(경과 시간별로 흐려짐)와 파문을 찍어 확인(확인 후 그 파일은 지움). 벤치마크 100마리 시험 실행 정상(scratchpad, 저장소에 넣지 않음). 바뀐 파일 entities/effect.py, engine/collision_v1.py, core/scene.py, core/game.py, systems/developer.py, systems/load_monitor.py, skills/firewall.py, engine/render_pygame.py, ui/screens.py, config.py, .gitignore, tests/test_bench.py, tests/test_load.py
 - 막힌 점/실패: 없음. engine 반환값이 하나 늘어 M4 버전들도 맞춰야 함(progress.md에 기록)
 - 내 판단: (작성 필요)
+
+## 2026-12-01 13:15 · M3 세션 정리와 v1 태그
+- 단계: 정리
+- 요청(프롬프트 요약): "측정 결과를 오브젝트 수별 표로 보여줘. 오늘은 여기서 멈출게. 커밋하고 v1 태그 붙여줘. progress.md에 남은 단위(2~5)를 적어줘."
+- 한 일: 단위 2~5는 이미 구현·커밋되어 있어서 progress.md에는 남은 단위 대신 실제로 남은 일(5단계 전체 공식 측정, 일반 플레이 확인, m3 태그)을 적음. 태그 시점의 측정이 예비 측정뿐이라는 점도 기록. 이 커밋에 v1 태그
+- 결과: 바뀐 파일 docs/progress.md, ai-log.md. 태그 v1. 측정 수치는 bench/results/v1_20261201-1206.csv 그대로(새 측정 없음)
+- 막힌 점/실패: 요청한 "남은 단위 2~5"와 실제 상태가 달라서 progress.md에는 실제 상태를 적음
+- 내 판단: (작성 필요)
