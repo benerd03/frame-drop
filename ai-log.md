@@ -207,3 +207,11 @@
 - 결과: pytest 18개 통과(새 test_bench.py 4개). 100마리 1단계 시험 실행에서 CSV 저장 확인(scratchpad에 저장, 저장소에는 넣지 않음). 바뀐 파일 main.py, config.py, core/game.py, core/scene.py, entities/player.py, skills/base.py, skills/drone.py, bench/, systems/load_monitor.py, ui/debug.py, ui/hud.py, tests/test_bench.py
 - 막힌 점/실패: 없음
 - 내 판단: (작성 필요)
+
+## 2026-12-01 12:14 · M3-1 v1 예비 측정
+- 단계: 측정
+- 요청(프롬프트 요약): "끝나면 바로 v1 측정을 실행해서 결과를 표로 보여줘" (5,000 단계는 --stages로 빼기로 결정)
+- 한 일: `python main.py --bench --version v1 --seed 42 --stages 100,500,1000,2000`을 다른 작업 없이 실행하고 CSV를 저장소에 넣음. progress.md에 표와 "예비 측정"임을 기록
+- 결과: bench/results/v1_20261201-1206.csv, 총 412초. avg_fps 100마리 341.54 / 500마리 34.18 / 1,000마리 9.15 / 2,000마리 2.33, low1_fps 203.57 / 22.35 / 7.41 / 1.98, avg_frame_ms 2.928 / 29.255 / 109.316 / 429.988
+- 막힌 점/실패: 없음. 1,000마리 이상에서 total_objects가 적+드론 수와 같음(탄이 생성 스텝에 바로 명중해 측정 시점 투사체 0)
+- 내 판단: (작성 필요)
