@@ -38,6 +38,7 @@ class Renderer:
         self._draw_projectiles(scene.projectiles, ox, oy)
         self._draw_projectiles(scene.boss_bullets, ox, oy)
         self._draw_skill_shapes(scene, ox, oy)
+        scene.effects.draw(self.screen, ox, oy)
 
     def _draw_boss(self, boss, ox, oy):
         """개발자 도트(배율 3)와 빨간 테두리 원. 위아래로 2 px 흔들린다. 충돌은 원 r28 그대로."""

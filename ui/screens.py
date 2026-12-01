@@ -1,4 +1,7 @@
 """게임 위에 겹치는 화면: PAUSED 오버레이, GAME OVER."""
+from datetime import datetime
+from pathlib import Path
+
 import pygame
 
 import config
@@ -50,3 +53,17 @@ def draw_game_over(screen, lines):
         draw_centered(screen, line, 36, y)
         y += 38
     draw_centered(screen, "R to restart", 32, y + 24)
+
+
+def save_screenshot(screen, folder=config.SCREENSHOT_DIR):
+    """F12: 지금 화면을 screenshots/YYYYMMDD-HHMMSS.png로 저장하고 경로를 돌려준다."""
+    out = Path(folder)
+    out.mkdir(parents=True, exist_ok=True)
+    stem = datetime.now().strftime("%Y%m%d-%H%M%S")
+    path = out / f"{stem}.png"
+    n = 1
+    while path.exists():  # 1초 안에 여러 번 누르면 번호를 붙인다
+        path = out / f"{stem}-{n}.png"
+        n += 1
+    pygame.image.save(screen, str(path))
+    return path

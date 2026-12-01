@@ -77,3 +77,33 @@ def test_display_value_capped_at_100():
     m = LoadMonitor()
     m.update(800)
     assert m.display_value == 100.0
+
+
+def test_effects_count_in_load_and_expire():
+    from entities.effect import FirewallRipple, HitFlash
+    scene = PlayScene(load_engine("v1"), 1)
+    scene.effects.spawn(HitFlash(0.0, 0.0))
+    scene.effects.spawn(FirewallRipple(0.0, 0.0))
+    assert count_objects(scene) == 2
+    for _ in range(12):  # 0.2초
+        scene.effects.update(config.SIM_DT)
+    assert scene.effects.count == 1  # 섬광(0.2초)은 끝, 파문(0.3초)은 남음
+    for _ in range(6):
+        scene.effects.update(config.SIM_DT)
+    assert scene.effects.count == 0
+
+
+def test_firewall_block_makes_ripple():
+    from skills.firewall import Firewall
+    scene = PlayScene(load_engine("v1"), 1)
+    scene.skills.append(Firewall())
+    scene.hit_player(5)
+    assert scene.player.hp == scene.player.max_hp and scene.effects.count == 1
+
+
+def test_projectile_hit_makes_flash():
+    scene = PlayScene(load_engine("v1"), 1)
+    scene.enemies.spawn(0, 30.0, 0.0)
+    scene.projectiles.spawn(0, 30.0, 0.0, 0.0, 0.0, 1, 1)
+    scene.update_world(config.SIM_DT)
+    assert scene.effects.count >= 1

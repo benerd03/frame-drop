@@ -5,6 +5,7 @@ import pygame
 
 import config
 from core.camera import Camera
+from entities.effect import EffectPool, HitFlash
 from entities.enemies import ENEMY_TYPES
 from entities.player import Player
 from entities.projectile import BOSS_PROJECTILE_TYPES, PROJECTILE_TYPES
@@ -54,6 +55,7 @@ class PlayScene(Scene):
         self.projectiles = engine.ProjectilePool(PROJECTILE_TYPES)
         self.boss_bullets = engine.ProjectilePool(BOSS_PROJECTILE_TYPES)  # 플레이어만 맞히는 탄
         self.pickups = PickupField()
+        self.effects = EffectPool()
         self.exp = Experience()
         self.skills = [PacketShot()]  # 시작 스킬
         self.passives = []
@@ -178,13 +180,15 @@ class PlayScene(Scene):
         enemies = self.enemies
         projectiles = self.projectiles
 
+        self.effects.update(dt)
         for skill in self.skills:
             skill.update(dt, self)
 
         eng.move_enemies(enemies, player.x, player.y, dt, *self.hack_zone)
         eng.move_projectiles(projectiles, dt)
         eng.separate_enemies(enemies)
-        eng.projectiles_vs_enemies(projectiles, enemies)
+        for x, y in eng.projectiles_vs_enemies(projectiles, enemies):
+            self.effects.spawn(HitFlash(x, y))
 
         # 여러 마리(보스·보스 탄 포함)가 동시에 닿아도 무적 0.5초 동안 한 번만 피해를 받는다.
         touch = eng.enemies_vs_player(enemies, player.x, player.y, player.radius)

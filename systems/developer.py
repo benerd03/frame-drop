@@ -6,6 +6,7 @@ import math
 
 import config
 from entities.boss import DeveloperBoss
+from entities.effect import HitFlash
 
 IDLE = "idle"
 INTRO = "intro"
@@ -55,7 +56,8 @@ class Developer:
             self._on_killed(scene)
             return 0
         boss.update(dt, scene)
-        self._player_projectiles_vs_boss(scene.projectiles, boss)
+        for x, y in self._player_projectiles_vs_boss(scene.projectiles, boss):
+            scene.effects.spawn(HitFlash(x, y))
         touch = self._boss_vs_player(scene, boss)
 
         bullets = scene.boss_bullets
@@ -76,8 +78,12 @@ class Developer:
 
     @staticmethod
     def _player_projectiles_vs_boss(pool, boss):
-        """플레이어 탄이 보스에 맞으면 피해를 주고 명중 수를 하나 쓴다. 관통탄은 보스를 두 번 맞히지 않는다."""
+        """플레이어 탄이 보스에 맞으면 피해를 주고 명중 수를 하나 쓴다. 관통탄은 보스를 두 번 맞히지 않는다.
+
+        명중 위치 목록을 돌려준다.
+        """
         bx, by, br, uid = boss.x, boss.y, boss.radius, boss.uid
+        hits = []
         xs, ys, rs, dmgs, pierce, life, last = (pool.x, pool.y, pool.radius, pool.damage,
                                                 pool.pierce, pool.life, pool.last_hit)
         for i in range(len(xs)):
@@ -90,6 +96,8 @@ class Developer:
                 boss.take_damage(dmgs[i])
                 pierce[i] -= 1
                 last[i] = uid
+                hits.append((xs[i], ys[i]))
+        return hits
 
     @staticmethod
     def _boss_vs_player(scene, boss):

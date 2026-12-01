@@ -6,6 +6,7 @@
 - 재생 주기에는 오버클럭 배율을 곱한다.
 """
 import config
+from entities.effect import FirewallRipple
 from skills.base import Skill
 
 
@@ -54,6 +55,7 @@ class Firewall(Skill):
         self.charges -= 1
         player = scene.player
         player.invuln = config.PLAYER_INVULN_TIME
+        scene.effects.spawn(FirewallRipple(player.x, player.y))
         if self.stats[2]:
             scene.engine.knockback(scene.enemies, player.x, player.y,
                                    config.FIREWALL_KNOCKBACK_RADIUS,

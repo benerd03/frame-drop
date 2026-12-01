@@ -239,3 +239,11 @@
 - 결과: pytest 53개 통과(test_augment.py에 9개 추가: 최대 1개·2,000회 중 비율 12~18%, 보관 중 제외, 2종 모두 나옴, 같은 시드 같은 결과, Space 사용과 칸 비움, 회복 상한, 포맷 화면 안만 처치·경험치, 보스 10%(연산 강화 무시), 포맷으로 보스 처치). Space 이벤트로 적 10→2 확인, 보관 칸 그림 확인. 바뀐 파일 systems/augment.py, core/scene.py, systems/developer.py, ui/hud.py, config.py, tests/test_augment.py
 - 막힌 점/실패: 없음. 규칙 2가 증강 난수를 하나 더 쓰므로 M2 때와 같은 시드라도 레벨업 선택지가 달라짐(결정성 테스트는 통과)
 - 내 판단: (작성 필요)
+
+## 2026-12-01 13:05 · M3-5 이펙트 시스템과 F12 스크린샷
+- 단계: 구현
+- 요청(프롬프트 요약): M3 5번 "이펙트 시스템(명중 섬광, 방화벽 파문, F12 스크린샷)"
+- 한 일: entities/effect.py에 Effect(위치·수명·경과·draw)·HitFlash·FirewallRipple·EffectPool을 만들고 알파를 0까지 낮추며 그림. engine/collision_v1.projectiles_vs_enemies가 명중 위치 목록을 돌려주게 바꿔 섬광을 만들고, 보스 명중·방화벽 막기에도 연결. LOAD·total_objects에 이펙트 수를 더함(벤치마크도 같은 update_world라 똑같이 생성). F12는 screenshots/에 저장, .gitignore에 추가
+- 결과: pytest 56개 통과(이펙트 수명·LOAD 포함, 방화벽 파문, 명중 섬광 3개 추가, 벤치마크 테스트에 이펙트 포함). 실제 창에서 F12로 섬광 4개(경과 시간별로 흐려짐)와 파문을 찍어 확인(확인 후 그 파일은 지움). 벤치마크 100마리 시험 실행 정상(scratchpad, 저장소에 넣지 않음). 바뀐 파일 entities/effect.py, engine/collision_v1.py, core/scene.py, core/game.py, systems/developer.py, systems/load_monitor.py, skills/firewall.py, engine/render_pygame.py, ui/screens.py, config.py, .gitignore, tests/test_bench.py, tests/test_load.py
+- 막힌 점/실패: 없음. engine 반환값이 하나 늘어 M4 버전들도 맞춰야 함(progress.md에 기록)
+- 내 판단: (작성 필요)

@@ -12,6 +12,7 @@ def count_objects(scene):
             + (1 if scene.boss is not None else 0)
             + scene.projectiles.count
             + scene.boss_bullets.count  # 보스 탄도 투사체로 센다
+            + scene.effects.count       # 수명이 있는 이펙트만 (해킹 범위 같은 상시 표시는 제외)
             + sum(skill.load_count() for skill in scene.skills))
 
 

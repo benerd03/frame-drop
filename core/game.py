@@ -6,6 +6,7 @@ from core.scene import PlayScene
 from engine import load_engine
 from systems.load_monitor import count_objects
 from ui.debug import FrameStats, draw_debug
+from ui.screens import save_screenshot
 
 
 def read_move():
@@ -42,6 +43,8 @@ class Game:
                     running = False
                 elif event.type == pygame.KEYDOWN and event.key == pygame.K_F3:
                     self.show_debug = not self.show_debug
+                elif event.type == pygame.KEYDOWN and event.key == pygame.K_F12:
+                    print(f"screenshot: {save_screenshot(self.screen)}")  # 직전에 그린 화면
                 else:
                     self.scene.handle_event(event)
 

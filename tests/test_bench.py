@@ -40,7 +40,8 @@ def test_bench_keeps_target_and_player_invincible():
     assert scene.exp.level == 1 and scene.pickups.count == 0
     # 플레이어는 원점 중심 반지름 50 px 원 위
     assert (scene.player.x ** 2 + scene.player.y ** 2) ** 0.5 == pytest.approx(50.0)
-    assert count_objects(scene) == 100 + scene.projectiles.count + 3  # 드론 3대
+    assert scene.effects.count > 0           # 명중 섬광도 똑같이 만든다
+    assert count_objects(scene) == 100 + scene.projectiles.count + 3 + scene.effects.count  # 드론 3대
 
 
 def test_bench_same_seed_same_scene():

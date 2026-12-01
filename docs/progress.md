@@ -6,7 +6,7 @@
 
 ## 현재 작업 중
 - M3 부하와 측정 (GDD v2.1). 순서: 1 벤치마크·F3 → 2 LOAD·개발자 상태 → 3 중간보스 → 4 일회용 → 5 이펙트·F12 → 전체 측정과 태그
-- 끝난 단계: 1 (벤치마크 모드, CSV, F3 디버그, v1 예비 측정), 2 (LOAD·개발자 상태 HUD), 3 (중간보스), 4 (일회용 증강)
+- 끝난 단계: 1 (벤치마크 모드, CSV, F3 디버그, v1 예비 측정), 2 (LOAD·개발자 상태 HUD), 3 (중간보스), 4 (일회용 증강), 5 (이펙트·F12). 남은 것: 5단계 전체 v1 측정, 직접 플레이 확인 후 `m3`·`v1` 태그
 
 ## M3에서 한 일
 - 1단계: `python main.py --bench --version v1 --seed 42 [--stages ...] [--profile]`. BenchScene(무적, 원점 중심 50 px 원 궤도, 패킷 샷·드론 Lv5, 슬라임 목표 수 유지), 단계마다 120프레임 버림 + 600프레임 측정, CSV 저장. PlayScene.update_world()를 일반 플레이와 공유. F3 디버그(FPS·프레임 ms·오브젝트 수·버전)
@@ -22,6 +22,7 @@
 - 2단계: systems/load_monitor.py LoadMonitor(cap 400, 100% 이상 30프레임 연속이면 boss_ready, 보스 처치 시 cap ×1.5, 보스전 중 게이지 100 고정). 상태 평온(0~)·불안(50~)·패닉(80~)·보스전. HUD 오른쪽 위 게이지와 "개발자: 상태". 벤치마크도 LOAD 계산과 게이지를 그림. boss_ready는 아직 아무 것도 부르지 않음(3단계에서 연결)
 - 3단계: entities/boss.py DeveloperBoss(EnemyPool 밖, 차수 k: HP 500k, 피해·탄속 ×(1+0.15(k−1)), 커피 min(12+4(k−1),24)발), 핫픽스 3초·커피 5초, 보스 탄은 따로 둔 ProjectilePool(scene.boss_bullets), 상한 60발. systems/developer.py Developer: LOAD 100% 30프레임 → 스폰 중지·흔들림 1초 → 화면 위 바깥 60 px에서 등장 → 처치 시 적·탄 전부 제거(경험치 없음), cap ×1.5, 레벨 +3과 증강 창 3번. 패킷 샷·드론이 보스도 노림(skills/base.nearest_targets), 해킹은 보스 감속 절반·피해 그대로. 개발자 도트(assets/sprites.py DEV, 배율 3)와 빨간 테두리, HUD 보스 HP 바. `--dev` F6 = 보스 판정 즉시 통과
 - 4단계: systems/augment.py Consumable·Format·BackupRestore. roll_choices 규칙 2(보관 칸이 비었을 때만 15%로 마지막 자리 1개, 2종 중 무작위). 보관 칸 1개, Space로 사용(일시정지·레벨업 창 중 무시). 포맷은 카메라 화면 안 일반 적 처치(경험치 떨굼, 처치 수 셈)와 보스 최대 HP 10%(연산 강화 미적용), 백업 복원은 최대 HP 50% 회복. HUD 아래 가운데 "SPACE + 이름" 칸. 스킬·패시브가 모두 만레벨이면 일회용 없이 HP 30 회복만 나옴
+- 5단계: entities/effect.py Effect·HitFlash(0.2초, 선 6개, #FFF6B0)·FirewallRipple(0.3초, 반경 17→60 px)·EffectPool. 패킷 샷·드론 탄이 적·보스에 맞을 때 섬광, 방화벽이 막을 때 파문. 이펙트는 LOAD와 total_objects에 1개씩 들어가고 벤치마크도 똑같이 만들고 그림. F12 = screenshots/YYYYMMDD-HHMMSS.png(일반 플레이, git 제외)
 
 ## M2에서 한 일 (GDD v1.6)
 - 경험치: 적이 죽으면 데이터 조각(반지름 5 px), 흡수 반경 안에서 400 px/초로 끌려옴. Lv n→n+1 = 5n, 연속 레벨업은 창을 차례로 띄움
@@ -53,7 +54,7 @@
 ## 남은 문제
 - v1 예비 측정은 공식 결과가 아님: LOAD 게이지(2단계)와 이펙트(5단계)가 들어가면 그림 조건이 바뀌므로 M3 끝에 5단계 전체로 다시 측정한다(5,000 단계만 약 33분 예상)
 - 벤치마크에서 1,000마리 이상이면 적이 플레이어 위에 몰려 탄이 생성된 스텝에 바로 맞아, 측정 시점의 투사체 수가 거의 0이다(total_objects = 적 + 드론 3)
-- M4 부담: M2에서 engine 함수가 늘어남. v2~v5도 같은 이름으로 구현해야 함 — EnemyPool.uid·find_k_nearest, ProjectilePool.last_hit, move_enemies의 감속 인자, damage_in_radius, knockback, remove_dead의 (x, y, kind) 반환
+- M4 부담: M2에서 engine 함수가 늘어남. v2~v5도 같은 이름으로 구현해야 함 — EnemyPool.uid·find_k_nearest, ProjectilePool.last_hit, move_enemies의 감속 인자, damage_in_radius, knockback, remove_dead의 (x, y, kind) 반환, (M3) projectiles_vs_enemies의 명중 위치 목록 반환, 보스 탄용 두 번째 ProjectilePool, 포맷이 EnemyPool.hp를 인덱스로 씀
 - 데이터 조각은 사라지지 않아 계속 쌓임(시뮬레이션 3분에 600개). 화면 밖은 그리지 않지만 흡수 판정은 매 스텝 전부 돎. 버전 공통 코드라 비교 공정성에는 영향 없음
 - 밸런스: 시드 42에서 원을 그리며 피하면 2분에 Lv4~5 정도. 조각을 주우러 가야 해서 레벨업이 느림. M6 밸런스에서 조정
 - 밀어내기는 한 스텝 1회라 적이 몰리면 약간 겹침이 남음(600스텝 뒤 최대 0.4 px)
@@ -64,4 +65,5 @@
 - v4 moderngl 3D(도전 과제)를 하면 v4의 그림이 v1~v3와 달라짐. 벤치마크 비교를 공정하게 하려면 측정용 v4는 2D 렌더러로 두고 3D는 별도 옵션으로 둘지 M4에서 결정 필요
 
 ## 다음에 할 일
-- M3 5단계: 이펙트 시스템(명중 섬광, 방화벽 파문, F12 스크린샷)
+- M3 마무리: PC를 쓰지 않을 때 `python main.py --bench --version v1 --seed 42`(5단계 전체, 약 40분 이상 예상)로 공식 측정
+- 직접 플레이로 LOAD 100% → 중간보스 확인(--dev F6로도 가능) 후 `m3`·`v1` 태그
