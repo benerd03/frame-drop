@@ -183,3 +183,11 @@
 - 결과: 바뀐 파일 assets/sprites.py(이동), docs/ART.md, docs/GDD.md, docs/progress.md, ai-log.md. 게임 코드 변경 없음
 - 막힌 점/실패: 없음. v1.8의 "서버랙은 장식(통과 가능)"과 v1.9의 sprites.py 위치를 이번 결정으로 바꿨고 변경 이력에 적음
 - 내 판단: (작성 필요)
+
+## 2026-12-01 11:17 · 1주차 중간발표 자료 초안
+- 단계: 정리
+- 요청(프롬프트 요약): "/weekly-report 1" — "1주차 중간발표 자료 초안을 만들어 줘. 기간은 오늘을 포함한 최근 7일이다." 집계는 "모두 파일에서 계산, 추측 금지"
+- 한 일: scripts/make_charts.py를 새로 만들어 프롬프트(logs/prompts.jsonl, 부족분은 같은 파일의 transcript_path 세션 기록), git 커밋, bench/results CSV를 집계하고 그래프 3개와 stats.json을 reports/week-1/에 저장. dataviz 팔레트(v1~v5 고정 색, 검증 통과)를 쓰고 가짜 데이터로 FPS 그래프 모양을 따로 확인함(저장소에는 넣지 않음). reports/week-1.md에 슬라이드 6장 작성
+- 결과: 기간 2026-11-25~12-01. 프롬프트 14개(세션 2개, prompts.jsonl에는 1개), 커밋 22개, +3,169/−257줄(.py +2,177/−106), 버전 태그 없음, 벤치마크 CSV 없음. ai-log 단계별 항목 수(기간 안): 기획 9, 구현 10, 정리 3, 최적화·측정·디버깅 0. 바뀐 파일 scripts/make_charts.py, reports/week-1.md, reports/week-1/*.png·stats.json, requirements.txt(matplotlib 3.11.2)
+- 막힌 점/실패: logs/prompts.jsonl이 이번 요청 1개만 담고 있어 세션 기록에서 프롬프트를 셈. 측정 데이터가 없어 FPS 그래프 2개는 "측정 데이터 없음" 자리 그림
+- 내 판단: (작성 필요)
