@@ -1,6 +1,6 @@
 """해킹: 플레이어를 중심으로 항상 켜진 감속 범위. Lv4부터 0.5초마다 범위 안 적에게 피해.
 
-보스에게 감속이 절반만 걸리는 규칙은 보스가 생기는 M3에서 넣는다.
+보스에게는 감속이 절반만 걸리고(entities/boss.py), 피해는 그대로 준다.
 """
 import config
 from skills.base import Skill
@@ -31,8 +31,11 @@ class Hack(Skill):
         if not self.tick_ready(dt):
             return
         p = scene.player
-        scene.engine.damage_in_radius(scene.enemies, p.x, p.y, radius,
-                                      dps * config.HACK_TICK * p.damage_mult)
+        damage = dps * config.HACK_TICK * p.damage_mult
+        scene.engine.damage_in_radius(scene.enemies, p.x, p.y, radius, damage)
+        boss = scene.boss
+        if boss is not None and (boss.x - p.x) ** 2 + (boss.y - p.y) ** 2 <= radius * radius:
+            boss.take_damage(damage)
         self.timer += config.HACK_TICK
 
     def shapes(self, scene):

@@ -7,11 +7,12 @@ import config
 from core.camera import Camera
 from entities.enemies import ENEMY_TYPES
 from entities.player import Player
-from entities.projectile import PROJECTILE_TYPES
+from entities.projectile import BOSS_PROJECTILE_TYPES, PROJECTILE_TYPES
 from passives import PASSIVE_TYPES
 from skills import SKILL_TYPES
 from skills.packet_shot import PacketShot
 from systems.augment import roll_choices
+from systems.developer import Developer
 from systems.experience import Experience, PickupField
 from systems.load_monitor import LoadMonitor, count_objects
 from systems.spawner import Spawner
@@ -51,6 +52,7 @@ class PlayScene(Scene):
         self.camera = Camera()
         self.enemies = engine.EnemyPool(ENEMY_TYPES)
         self.projectiles = engine.ProjectilePool(PROJECTILE_TYPES)
+        self.boss_bullets = engine.ProjectilePool(BOSS_PROJECTILE_TYPES)  # 플레이어만 맞히는 탄
         self.pickups = PickupField()
         self.exp = Experience()
         self.skills = [PacketShot()]  # 시작 스킬
@@ -58,6 +60,7 @@ class PlayScene(Scene):
         self.hack_zone = (0.0, 0.0)  # (반경, 감속률). 해킹 스킬이 매 스텝 채운다
         self.spawner = Spawner(self.rng)
         self.load = LoadMonitor()
+        self.developer = Developer()  # 중간보스 흐름
         self.kills = 0
         self.elapsed = 0.0      # 게임 시간(초). 일시정지·레벨업 창 중에는 멈춤
         self.frame = 0          # 진행한 시뮬레이션 스텝 수
@@ -69,6 +72,11 @@ class PlayScene(Scene):
     @property
     def simulating(self):
         return not self.paused and not self.game_over and self.menu is None
+
+    @property
+    def boss(self):
+        """지금 싸우는 중간보스(없으면 None)."""
+        return self.developer.boss
 
     # ── 입력 ──────────────────────────────────────────
     def handle_event(self, event):
@@ -85,11 +93,20 @@ class PlayScene(Scene):
             self.paused = not self.paused
         elif event.key == pygame.K_F5 and self.dev and not self.paused:
             self.gain_xp(self.exp.needed - self.exp.xp)
+        elif event.key == pygame.K_F6 and self.dev and not self.paused:
+            self.developer.begin(self)  # LOAD 100% 판정을 바로 통과시킨다
 
     # ── 레벨업 ────────────────────────────────────────
     def gain_xp(self, amount):
         self.pending_levelups += self.exp.add(amount)
         if self.pending_levelups and self.menu is None and not self.game_over:
+            self._open_menu()
+
+    def grant_levels(self, n):
+        """중간보스 보상: 레벨을 n 올리고 증강 선택 창을 n번 연속으로 띄운다."""
+        self.exp.add_levels(n)
+        self.pending_levelups += n
+        if self.menu is None and not self.game_over:
             self._open_menu()
 
     def _open_menu(self):
@@ -140,8 +157,10 @@ class PlayScene(Scene):
         eng.separate_enemies(enemies)
         eng.projectiles_vs_enemies(projectiles, enemies)
 
-        # 여러 마리가 동시에 닿아도 무적 0.5초 동안 한 번만 피해를 받는다.
-        self.hit_player(eng.enemies_vs_player(enemies, player.x, player.y, player.radius))
+        # 여러 마리(보스·보스 탄 포함)가 동시에 닿아도 무적 0.5초 동안 한 번만 피해를 받는다.
+        touch = eng.enemies_vs_player(enemies, player.x, player.y, player.radius)
+        touch = max(touch, self.developer.update(dt, self))
+        self.hit_player(touch)
 
         dead = enemies.remove_dead()
         projectiles.remove_dead()
@@ -154,7 +173,8 @@ class PlayScene(Scene):
         player.update_timers(dt)
         player.move(move[0], move[1], dt)
 
-        self.spawner.update(dt, self.elapsed, self.enemies, player.x, player.y)
+        if self.developer.spawning_allowed:
+            self.spawner.update(dt, self.elapsed, self.enemies, player.x, player.y)
         for x, y, kind in self.update_world(dt):
             self.kills += 1
             self.pickups.add(x, y, ENEMY_TYPES[kind].xp)
@@ -162,6 +182,8 @@ class PlayScene(Scene):
         gained = self.pickups.update(dt, player.x, player.y, player.radius, player.absorb_radius)
 
         self.load.update(count_objects(self))
+        if self.load.boss_ready:
+            self.developer.begin(self)
         self.camera.follow(player.x, player.y)
         self.elapsed += dt
         self.frame += 1

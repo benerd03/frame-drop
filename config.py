@@ -114,6 +114,34 @@ LOAD_STATES = (
 )
 LOAD_STATE_BOSS = ("보스전", (255, 59, 92))
 
+# ── 중간보스: 개발자 (1번째 등장 기준, k = 등장 차수) ──
+BOSS_HP_PER_ORDER = 500          # HP = 500 × k
+BOSS_SCALE_PER_ORDER = 0.15      # 피해(접촉·탄)·탄속 × (1 + 0.15 × (k − 1))
+BOSS_SPEED = 60.0
+BOSS_RADIUS = 28
+BOSS_CONTACT_DAMAGE = 15
+BOSS_BULLET_DAMAGE = 8
+BOSS_BULLET_SPEED = 250.0
+BOSS_BULLET_RADIUS = 6
+BOSS_BULLET_LIFETIME = 4.0
+BOSS_BULLET_CAP = 60             # 화면에 동시에 있는 보스 탄 상한
+HOTFIX_PERIOD = 3.0              # 핫픽스 투척: 플레이어를 향해 부채꼴 3발
+HOTFIX_COUNT = 3
+HOTFIX_SPREAD_DEG = 15.0
+COFFEE_PERIOD = 5.0              # 커피 탄막: 원형
+COFFEE_BASE = 12                 # min(12 + 4 × (k − 1), 24)
+COFFEE_STEP = 4
+COFFEE_MAX = 24
+BOSS_INTRO_TIME = 1.0            # 등장 전 화면 흔들림(초)
+BOSS_SHAKE_AMPLITUDE = 6.0       # px, 그림에만 적용
+BOSS_SPAWN_MARGIN = 60           # 플레이어 화면 위쪽 바깥 거리
+BOSS_HACK_SLOW_FACTOR = 0.5      # 보스에게는 해킹 감속이 절반만
+BOSS_LEVELUPS = 3                # 처치 보상: 증강 선택 창 3번
+BOSS_SPRITE_SCALE = 3            # 20×20 도트 → 60 px
+BOSS_BOB = 2                     # 위아래 흔들림(px)
+COLOR_BOSS_BORDER = (255, 59, 92)
+COLOR_BOSS_BULLET = (255, 110, 70)
+
 # ── 벤치마크 ─────────────────────────────────────────
 BENCH_STAGES = (100, 500, 1000, 2000, 5000)  # 단계별 유지할 적 수
 BENCH_WARMUP_FRAMES = 120    # 단계마다 버리는 프레임

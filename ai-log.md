@@ -223,3 +223,11 @@
 - 결과: pytest 32개 통과(새 test_load.py 14개: 계산식, 29/30프레임 판정, 끊기면 초기화, 보스전 고정, cap 400→600→900, 상태 경계). 적 250마리 장면에서 LOAD 63%·불안 표시를 이미지로 확인. 바뀐 파일 systems/load_monitor.py, core/scene.py, bench/benchmark.py, ui/hud.py, config.py, tests/test_load.py
 - 막힌 점/실패: 없음
 - 내 판단: (작성 필요)
+
+## 2026-12-01 12:40 · M3-3 중간보스
+- 단계: 구현
+- 요청(프롬프트 요약): M3 3번 "중간보스". 완료 기준 "플레이 중 LOAD가 100%가 되면 중간보스가 나온다"
+- 한 일: DeveloperBoss(차수 강화, 핫픽스 부채꼴 3발·커피 탄막, 탄 상한 60, 해킹 감속 절반)와 Developer 흐름(판정 → 스폰 중지·흔들림 1초 → 등장 → 처치 보상)을 만들고, 보스 탄은 별도 ProjectilePool에 둠. 보스 관련 충돌(플레이어 탄×보스, 보스·보스 탄×플레이어)은 보스가 1개뿐이라 engine/이 아닌 공통 코드에 둠. 스킬 조준에 보스 포함, LOAD에 보스·보스 탄 포함. 렌더러에 개발자 도트(배율 3)·테두리·보스 탄·흔들림, HUD에 보스 HP 바. --dev F6. GDD의 F6 설명을 실제 동작(판정 즉시 통과)에 맞게 고침
+- 결과: pytest 44개 통과(새 test_boss.py 12개: 차수 표, 탄 상한 60, 핫픽스 조준, 29/30프레임 등장과 1초 연출, 처치 보상(cap 600, Lv4, 창 3번, 적 0, 경험치 없음), 2차 HP 1000, 조준·LOAD, 탄 피해). 실제 창에서 --dev F6 4초 실행해 보스전 진입과 보스 HP 감소(500→470) 확인, 보스전 화면을 이미지로 확인. 바뀐 파일 entities/boss.py, systems/developer.py, entities/projectile.py, core/scene.py, systems/experience.py, systems/load_monitor.py, skills/base.py, skills/hack.py, engine/render_pygame.py, ui/hud.py, config.py, docs/GDD.md, tests/test_boss.py
+- 막힌 점/실패: 없음. 일반 플레이에서 실제로 LOAD 100%까지 가는 판(4~6분)은 아직 직접 플레이로 확인하지 않음
+- 내 판단: (작성 필요)

@@ -1,0 +1,125 @@
+"""개발자(중간보스) 흐름: 평소 → 등장 연출(흔들림 1초) → 보스전 → 처치 보상.
+
+보스는 1개뿐이라 보스와 관련된 충돌은 버전 교체 대상(engine/)이 아니라 여기서 모든 버전이 같은 코드로 한다.
+"""
+import math
+
+import config
+from entities.boss import DeveloperBoss
+
+IDLE = "idle"
+INTRO = "intro"
+FIGHT = "fight"
+
+
+class Developer:
+    def __init__(self):
+        self.state = IDLE
+        self.intro_timer = 0.0
+        self.order = 0      # 지금까지 등장한 횟수
+        self.boss = None
+
+    @property
+    def spawning_allowed(self):
+        """등장 연출과 보스전 중에는 일반 적 스폰을 멈춘다."""
+        return self.state == IDLE
+
+    def begin(self, scene):
+        """보스 등장 판정 통과: 스폰을 멈추고 흔들림을 시작한다."""
+        if self.state != IDLE:
+            return
+        self.state = INTRO
+        self.intro_timer = config.BOSS_INTRO_TIME
+        scene.load.start_boss()
+
+    def shake_offset(self):
+        """그림에만 더하는 화면 흔들림(px). 시간에 대한 사인이라 난수를 쓰지 않는다."""
+        if self.state != INTRO:
+            return 0.0, 0.0
+        t = self.intro_timer
+        a = config.BOSS_SHAKE_AMPLITUDE
+        return a * math.sin(t * 97.0), a * math.cos(t * 71.0)
+
+    def update(self, dt, scene):
+        """update_world 안에서 스텝마다 한 번. 플레이어에게 닿은 피해(보스 몸·보스 탄 중 최대)를 돌려준다."""
+        if self.state == INTRO:
+            self.intro_timer -= dt
+            if self.intro_timer <= 1e-9:
+                self._spawn_boss(scene)
+            return 0
+        if self.state != FIGHT:
+            return 0
+
+        boss = self.boss
+        boss.update(dt, scene)
+        self._player_projectiles_vs_boss(scene.projectiles, boss)
+        touch = self._boss_vs_player(scene, boss)
+
+        bullets = scene.boss_bullets
+        scene.engine.move_projectiles(bullets, dt)
+        touch = max(touch, self._bullets_vs_player(bullets, scene.player))
+        bullets.remove_dead()
+
+        if not boss.alive:
+            self._on_killed(scene)
+        return touch
+
+    def _spawn_boss(self, scene):
+        self.order += 1
+        p = scene.player
+        y = p.y - (config.SCREEN_H / 2 + config.BOSS_SPAWN_MARGIN)
+        self.boss = DeveloperBoss(self.order, p.x, y)
+        self.state = FIGHT
+
+    @staticmethod
+    def _player_projectiles_vs_boss(pool, boss):
+        """플레이어 탄이 보스에 맞으면 피해를 주고 명중 수를 하나 쓴다. 관통탄은 보스를 두 번 맞히지 않는다."""
+        bx, by, br, uid = boss.x, boss.y, boss.radius, boss.uid
+        xs, ys, rs, dmgs, pierce, life, last = (pool.x, pool.y, pool.radius, pool.damage,
+                                                pool.pierce, pool.life, pool.last_hit)
+        for i in range(len(xs)):
+            if pierce[i] <= 0 or life[i] <= 0 or last[i] == uid:
+                continue
+            dx = xs[i] - bx
+            dy = ys[i] - by
+            rr = rs[i] + br
+            if dx * dx + dy * dy < rr * rr:
+                boss.take_damage(dmgs[i])
+                pierce[i] -= 1
+                last[i] = uid
+
+    @staticmethod
+    def _boss_vs_player(scene, boss):
+        p = scene.player
+        dx = boss.x - p.x
+        dy = boss.y - p.y
+        rr = boss.radius + p.radius
+        return boss.contact_damage if dx * dx + dy * dy < rr * rr else 0
+
+    @staticmethod
+    def _bullets_vs_player(pool, player):
+        """플레이어에게 닿은 보스 탄은 사라진다. 닿은 탄 중 가장 큰 피해를 돌려준다."""
+        xs, ys, rs, dmgs, pierce = pool.x, pool.y, pool.radius, pool.damage, pool.pierce
+        px, py, pr = player.x, player.y, player.radius
+        best = 0
+        for i in range(len(xs)):
+            if pierce[i] <= 0:
+                continue
+            dx = xs[i] - px
+            dy = ys[i] - py
+            rr = rs[i] + pr
+            if dx * dx + dy * dy < rr * rr:
+                pierce[i] = 0
+                if dmgs[i] > best:
+                    best = dmgs[i]
+        return best
+
+    def _on_killed(self, scene):
+        """화면의 일반 적·투사체·보스 탄 전부 제거(경험치 없음), LOAD_CAP ×1.5, 증강 창 3번, 스폰 재개."""
+        self.boss = None
+        self.state = IDLE
+        scene.enemies.clear()
+        scene.projectiles.clear()
+        scene.boss_bullets.clear()
+        scene.load.on_boss_killed()
+        scene.grant_levels(config.BOSS_LEVELUPS)

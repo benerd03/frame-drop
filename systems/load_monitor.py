@@ -9,7 +9,9 @@ import config
 def count_objects(scene):
     """LOAD에 세는 오브젝트 수. 벤치마크 CSV의 total_objects도 이 값이다."""
     return (scene.enemies.count
+            + (1 if scene.boss is not None else 0)
             + scene.projectiles.count
+            + scene.boss_bullets.count  # 보스 탄도 투사체로 센다
             + sum(skill.load_count() for skill in scene.skills))
 
 

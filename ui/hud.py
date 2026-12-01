@@ -23,6 +23,8 @@ def draw_hud(screen, scene):
     _draw_owned(screen, scene)
     _draw_time(screen, scene.elapsed)
     _draw_load(screen, scene.load)
+    if scene.boss is not None:
+        _draw_boss_bar(screen, scene.boss)
 
 
 def draw_bench_hud(screen, scene, status):
@@ -93,3 +95,18 @@ def _draw_load(screen, load):
     screen.blit(text, text.get_rect(topright=(x - 8, y)))
     state = kfont(17, bold=True).render(f"개발자: {label}", True, color)
     screen.blit(state, state.get_rect(topright=(x + w, y + h + 4)))
+
+
+def _draw_boss_bar(screen, boss):
+    """가운데 위(경과 시간 아래): 중간보스 HP 바."""
+    w, h = 420, 14
+    x = (screen.get_width() - w) // 2
+    y = 92
+    pygame.draw.rect(screen, config.COLOR_HP_BAR_BG, (x, y, w, h))
+    fill = int(w * max(boss.hp, 0) / boss.max_hp)
+    if fill > 0:
+        pygame.draw.rect(screen, config.COLOR_BOSS_BORDER, (x, y, fill, h))
+    pygame.draw.rect(screen, config.COLOR_TEXT, (x, y, w, h), 1)
+    label = kfont(16, bold=True).render(f"개발자 ({boss.order}차)  {max(0, int(boss.hp))} / {boss.max_hp}",
+                                        True, config.COLOR_TEXT)
+    screen.blit(label, label.get_rect(midbottom=(screen.get_width() // 2, y - 2)))

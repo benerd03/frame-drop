@@ -22,7 +22,20 @@ class DroneBullet(Projectile):
     color = config.COLOR_DRONE
 
 
+class BossBullet(Projectile):
+    """중간보스 탄. 플레이어만 맞히므로 일반 투사체와 다른 풀(scene.boss_bullets)에 둔다.
+
+    탄속·피해는 등장 차수에 따라 달라서 생성할 때 정한다.
+    """
+    radius = config.BOSS_BULLET_RADIUS
+    lifetime = config.BOSS_BULLET_LIFETIME
+    color = config.COLOR_BOSS_BULLET
+
+
 # 풀의 kind 열은 이 표의 인덱스다.
 PROJECTILE_TYPES = (PacketBullet, DroneBullet)
 PACKET = 0
 DRONE = 1
+
+BOSS_PROJECTILE_TYPES = (BossBullet,)
+BOSS_BULLET = 0

@@ -19,6 +19,10 @@ class Experience:
     def needed(self):
         return xp_to_next(self.level)
 
+    def add_levels(self, n):
+        """레벨을 n 올린다(중간보스 보상). 모은 경험치는 그대로, 필요 경험치는 오른 레벨 기준."""
+        self.level += n
+
     def add(self, amount):
         """경험치를 더하고, 이번에 오른 레벨 수를 돌려준다(연속 레벨업 대기열에 쌓는다)."""
         self.xp += amount
