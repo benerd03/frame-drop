@@ -263,3 +263,11 @@
 - 결과: 바뀐 파일 docs/GDD.md, docs/ART.md, docs/progress.md, ai-log.md. 코드 변경 없음. 마일스톤 표는 사용자 확인 전이라 GDD에 확정하지 않음
 - 막힌 점/실패: 피해 숫자를 끄면 LOAD가 달라져 보스 등장 시점이 바뀜, "보스 피격" 흔들림의 뜻이 두 가지로 읽힘, 엘리트 빛 번짐이 ART 규칙 2(플레이어만 빛 번짐)와 겹침. 결정 목록에 기록
 - 내 판단: (작성 필요)
+
+## 2026-12-06 05:35 · 디자인 협업 폴더와 기준 스크린샷
+- 단계: 정리
+- 요청(프롬프트 요약): "디자인 협업용 폴더와 규칙을 만들어줘. 게임 코드는 건드리지 마." docs/design/README.md(인수인계 노트 양식, 도트·UI 형식, 반영 규칙), docs/screenshots/에 대표 장면 4개를 F12로 찍어 넣고 커밋·push
+- 한 일: docs/design/README.md 작성(노트 양식 8항목, assets/sprites.py 글자 격자 형식, 1280×720 기준 UI 숫자 표, 반영 규칙). 게임 코드를 고치지 않고 scratchpad 스크립트로 실제 Game 루프(v1, 시드 42, --dev)에 키 입력(F5·F6·F3·1·F12)을 넣어 F12로 찍은 뒤 docs/screenshots/20261206-장면.png로 옮김
+- 결과: 바뀐 파일 docs/design/README.md, docs/screenshots/20261206-{play,levelup,boss,f3-debug}.png, docs/progress.md, ai-log.md, .gitignore(screenshots/ → /screenshots/: 기존 규칙이 docs/screenshots/까지 무시해서 최상위만 무시하도록 바꿈). 게임 코드 변경 없음. F3 사진 기준 v1 FPS 60.3, frame 16.58 ms, objects 20
+- 막힌 점/실패: 첫 시도에서 "플레이 중" 사진에 자연 레벨업 창이 찍혔고, 두 번째는 보스가 화면 밖이었음. 자연 레벨업 창은 자동으로 닫고, 보스가 화면 안에 들어왔을 때 찍도록 바꿔 다시 찍음
+- 내 판단: (작성 필요)
