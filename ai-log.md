@@ -295,3 +295,11 @@
 - 결과: bench/results/v1_20261207-1805.csv (총 2,242초). avg_fps / low1_fps = 100: 307.65 / 179.33, 500: 35.95 / 27.82, 1000: 9.46 / 6.49, 2000: 2.40 / 1.66, 5000: 0.39 / 0.33. 바뀐 파일 bench/results/v1_20261207-1805.csv, v1_20261207-1805_env.md, docs/progress.md, ai-log.md
 - 막힌 점/실패: 첫 실행이 시스템 Python(pygame 없음)으로 돌아 바로 ModuleNotFoundError로 끝남(측정 없음, CSV 없음). 프로젝트 .venv의 Python으로 다시 실행
 - 내 판단: (작성 필요)
+
+## 2026-12-07 19:05 · handoff-01 적 도트 보관과 검토
+- 단계: 정리
+- 요청(프롬프트 요약): 디자인 방 handoff-01(적 도트)을 docs/design/에 넣음. "sprites_enemies.py는 handoff-01-sprites_enemies.py로 이름을 바꿔줘", "아직 게임 코드에 반영하지 마". 미정 사항을 코드 값과 비교, 격자 검사, M6 할 일 목록, 커밋·push
+- 한 일: 파일 이름을 바꾸고 노트 파일 목록 표를 맞춤. config.py·skills/hack.py·engine/render_pygame.py에서 실제 값 확인. scratchpad 스크립트로 격자 검사(팔레트 밖 글자, 줄 길이, 애니메이션별 프레임 크기, 노트가 고정했다는 칸). progress.md에 M6 반영 할 일 10개
+- 결과: 격자 13프레임 모두 문제 없음. 노트 미정 6·7·8의 코드 값(#5AC878 선 2px, #5ABEFF 원 r5, #FF8C32)은 노트와 같음. 미정 1은 GDD v2.4로 이미 해결됨. 바뀐 파일 docs/design/handoff-01-*(3개 추가), docs/progress.md, ai-log.md. 게임 코드·assets 변경 없음
+- 막힌 점/실패: 메모리 누수 LEAK_1·2는 11행(바닥 외곽선)의 한 칸도 바뀌어 데이터 파일 주석 "몸(0~11행)은 네 프레임이 똑같고"와 다름(그림 문제는 아님). 프리뷰 HTML은 열 때 Google Fonts를 불러옴
+- 내 판단: (작성 필요)

@@ -72,6 +72,19 @@ M4는 그대로 둔다. 작업 단위 수는 추정이다(참고: M3은 단위 5
 ## 디자인 협업 (2026-12-06)
 - docs/design/README.md: 디자인은 별도 디자인 방에서 만들고 handoff-번호-주제.md와 데이터 파일로 받는다. 반영 시 규칙·수치·충돌·벤치마크 장면은 그대로
 - docs/screenshots/: 기준 사진 4장(플레이, 레벨업, 보스, F3). F12는 screenshots/(git 무시)에 저장되므로 남길 사진만 옮긴다
+- 2026-12-07 handoff-01(적 도트) 받음: docs/design/handoff-01-enemy-sprites.md, handoff-01-sprites_enemies.py(받은 이름 sprites_enemies.py에서 바꿈), handoff-01-enemy-preview.html. 격자 검사 통과(팔레트 밖 글자 없음, 프레임·줄 크기 모두 같음). 게임 코드와 assets/는 아직 그대로
+
+### M6 반영 할 일 (handoff-01)
+1. docs/design/handoff-01-sprites_enemies.py → assets/sprites_enemies.py로 복사 (assets/sprites.py는 건드리지 않음)
+2. tests/test_sprites.py: sprites.py·sprites_enemies.py의 프레임 크기, 줄 길이, PALETTE 밖 글자 검사 (노트 7의 제안)
+3. 시작할 때 Surface 캐시: 프레임 × (보통·좌우 반전) × (보통·흰색 판), transform.scale로 3배. 흰색 판은 "."과 "K"를 뺀 칸을 #FFFFFF로
+4. 슬라임 그리기를 원 → SLIME_ANIM으로: 0.15초, 프레임 = (int(게임 시간/0.15) + uid) % 4, 플레이어보다 오른쪽이면 반전, 그림 가운데 = 충돌 원 중심, 위치 3px 반올림. 충돌 r10 그대로
+5. `--bench`에서는 슬라임을 지금처럼 원(config.COLOR_SLIME #FF8C32)으로 그림. 도트 색은 ART.md #FF8A3D
+6. 피격 흰색 0.08초(ART.md 규칙 7): 적마다 마지막 피격 시각이 필요 → EnemyPool 열 추가 여부를 M4(v2~v5 같은 이름) 전에 결정
+7. 해킹 범위: config.COLOR_HACK #5AC878(초록, 선 2px) → #9B7BFF. 반투명 채움·회전 점선·0/1 글자, 범위 안 적 보라 물들이기(방법은 이후 해킹 handoff)
+8. 데이터 조각: 파란 원 #5ABEFF r5 → 하늘색 #BFF8FF 마름모·반짝임(모양은 이후 handoff). 경험치 바(COLOR_XP_BAR, 같은 파랑)를 함께 바꿀지 결정. 판정 r5 그대로
+9. 확인: 노트 7의 장면(`--seed 42 --dev`, 19초쯤 가만히)을 F12로 찍어 docs/screenshots/20261206-play.png와 비교
+10. 메모리 누수·작은 누수·웜(LEAK_ANIM, LEAK_SMALL_ANIM, WORM_ANIM): 적 구현이 M5라 M5에서는 도형으로 그리고 M6에 도트로 바꿀지, M5에서 바로 쓸지 결정. 반경 제안 r13·r7·r10은 GDD "M5 시작 전에 결정"과 함께 정함
 
 ## 남은 문제
 - v1 예비 측정은 공식 결과가 아님: LOAD 게이지(2단계)와 이펙트(5단계)가 들어가면 그림 조건이 바뀌므로 M3 끝에 5단계 전체로 다시 측정한다(5,000 단계만 약 33분 예상)
@@ -88,7 +101,7 @@ M4는 그대로 둔다. 작업 단위 수는 추정이다(참고: M3은 단위 5
 - v4 moderngl 3D(도전 과제)를 하면 v4의 그림이 v1~v3와 달라짐. 벤치마크 비교를 공정하게 하려면 측정용 v4는 2D 렌더러로 두고 3D는 별도 옵션으로 둘지 M4에서 결정 필요
 
 ## 다음에 할 일
-- M3 마무리: PC를 쓰지 않을 때 `python main.py --bench --version v1 --seed 42`(5단계 전체, 약 40분 이상 예상)로 공식 측정
+- M3 마무리: v1 공식 측정 1회차 끝(2026-12-07, 37분). 2·3회차는 `.venv\Scripts\python.exe main.py --bench --version v1 --seed 42`로(시스템 Python에는 pygame 없음)
 - 직접 플레이로 LOAD 100% → 중간보스 확인(--dev F6로도 가능) 후 `m3` 태그 (`v1` 태그는 2026-12-01에 붙임)
 - 공식 측정 결과가 예비 측정과 다르면 progress.md 표를 바꾸고, `v1` 태그를 옮길지 결정
 - 위 마일스톤 수정안을 확인받아 GDD "구현 단계" 표에 확정
