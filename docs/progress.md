@@ -74,17 +74,21 @@ M4는 그대로 둔다. 작업 단위 수는 추정이다(참고: M3은 단위 5
 - docs/screenshots/: 기준 사진 4장(플레이, 레벨업, 보스, F3). F12는 screenshots/(git 무시)에 저장되므로 남길 사진만 옮긴다
 - 2026-12-07 handoff-01(적 도트) 받음: docs/design/handoff-01-enemy-sprites.md, handoff-01-sprites_enemies.py(받은 이름 sprites_enemies.py에서 바꿈), handoff-01-enemy-preview.html. 격자 검사 통과(팔레트 밖 글자 없음, 프레임·줄 크기 모두 같음). 게임 코드와 assets/는 아직 그대로
 
-### M6 반영 할 일 (handoff-01)
+- 2026-12-07 handoff-01 결정 (GDD v2.5): 아래 M5·M6 할 일로 나눔. 노트 "9) 코드 방 결정"에도 적음
+
+### M5 시작 때 할 일 (handoff-01)
 1. docs/design/handoff-01-sprites_enemies.py → assets/sprites_enemies.py로 복사 (assets/sprites.py는 건드리지 않음)
 2. tests/test_sprites.py: sprites.py·sprites_enemies.py의 프레임 크기, 줄 길이, PALETTE 밖 글자 검사 (노트 7의 제안)
-3. 시작할 때 Surface 캐시: 프레임 × (보통·좌우 반전) × (보통·흰색 판), transform.scale로 3배. 흰색 판은 "."과 "K"를 뺀 칸을 #FFFFFF로
+3. 도트 그리기 기반: 시작할 때 Surface 캐시, 프레임 × (보통·좌우 반전) × (보통·흰색 판), transform.scale로 3배. 흰색 판은 "."과 "K"를 뺀 칸을 #FFFFFF로
 4. 슬라임 그리기를 원 → SLIME_ANIM으로: 0.15초, 프레임 = (int(게임 시간/0.15) + uid) % 4, 플레이어보다 오른쪽이면 반전, 그림 가운데 = 충돌 원 중심, 위치 3px 반올림. 충돌 r10 그대로
 5. `--bench`에서는 슬라임을 지금처럼 원(config.COLOR_SLIME #FF8C32)으로 그림. 도트 색은 ART.md #FF8A3D
-6. 피격 흰색 0.08초(ART.md 규칙 7): 적마다 마지막 피격 시각이 필요 → EnemyPool 열 추가 여부를 M4(v2~v5 같은 이름) 전에 결정
-7. 해킹 범위: config.COLOR_HACK #5AC878(초록, 선 2px) → #9B7BFF. 반투명 채움·회전 점선·0/1 글자, 범위 안 적 보라 물들이기(방법은 이후 해킹 handoff)
-8. 데이터 조각: 파란 원 #5ABEFF r5 → 하늘색 #BFF8FF 마름모·반짝임(모양은 이후 handoff). 경험치 바(COLOR_XP_BAR, 같은 파랑)를 함께 바꿀지 결정. 판정 r5 그대로
-9. 확인: 노트 7의 장면(`--seed 42 --dev`, 19초쯤 가만히)을 F12로 찍어 docs/screenshots/20261206-play.png와 비교
-10. 메모리 누수·작은 누수·웜(LEAK_ANIM, LEAK_SMALL_ANIM, WORM_ANIM): 적 구현이 M5라 M5에서는 도형으로 그리고 M6에 도트로 바꿀지, M5에서 바로 쓸지 결정. 반경 제안 r13·r7·r10은 GDD "M5 시작 전에 결정"과 함께 정함
+6. 확인: 노트 7의 장면(`--seed 42 --dev`, 19초쯤 가만히)을 F12로 찍어 docs/screenshots/20261206-play.png와 비교
+7. 새 적은 처음부터 도트: 메모리 누수 LEAK_ANIM(r13), 작은 누수 LEAK_SMALL_ANIM(r7), 무한루프 웜 WORM_ANIM(r10). 반경은 GDD v2.5에서 확정
+
+### M6 할 일 (handoff-01)
+1. 피격 흰색 0.08초(ART.md 규칙 7): EnemyPool 구조는 바꾸지 않고 렌더러가 "최근 피격 uid → 시각"을 기록해 흰색 판으로 그림. `--bench`에서는 끔
+2. 해킹 범위: config.COLOR_HACK #5AC878(초록, 선 2px) → #9B7BFF. 반투명 채움·회전 점선·0/1 글자, 범위 안 적 보라 물들이기(방법은 이후 해킹 handoff)
+3. 데이터 조각: 파란 원 #5ABEFF r5 → 하늘색 #BFF8FF 마름모·반짝임(모양은 이후 handoff). 경험치 바(COLOR_XP_BAR)도 #BFF8FF 계열로. 판정 r5 그대로
 
 ## 남은 문제
 - v1 예비 측정은 공식 결과가 아님: LOAD 게이지(2단계)와 이펙트(5단계)가 들어가면 그림 조건이 바뀌므로 M3 끝에 5단계 전체로 다시 측정한다(5,000 단계만 약 33분 예상)
@@ -103,6 +107,6 @@ M4는 그대로 둔다. 작업 단위 수는 추정이다(참고: M3은 단위 5
 ## 다음에 할 일
 - M3 마무리: v1 공식 측정 1회차 끝(2026-12-07, 37분). 2·3회차는 `.venv\Scripts\python.exe main.py --bench --version v1 --seed 42`로(시스템 Python에는 pygame 없음)
 - 직접 플레이로 LOAD 100% → 중간보스 확인(--dev F6로도 가능) 후 `m3` 태그 (`v1` 태그는 2026-12-01에 붙임)
-- 공식 측정 결과가 예비 측정과 다르면 progress.md 표를 바꾸고, `v1` 태그를 옮길지 결정
+- `v1` 태그는 옮기지 않는다(2026-12-07 결정). 공식 측정 시점(커밋 712c587)과 `v1` 태그 사이에 게임 코드가 같기 때문(바뀐 것은 문서와 .gitignore뿐)
 - 위 마일스톤 수정안을 확인받아 GDD "구현 단계" 표에 확정
 - `v1` 태그 push는 공식 측정 뒤 (origin 연결과 main·`m1`·`m2` push는 2026-12-06에 완료)
