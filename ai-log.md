@@ -287,3 +287,11 @@
 - 결과: 바뀐 파일 docs/ART.md, docs/GDD.md, docs/design/README.md, ai-log.md. 코드 변경 없음
 - 막힌 점/실패: 3px 배수가 아닌 기존 수치(보스 흔들림 2px, 띄움 8~10px, 서버랙 앞면 46px)와 2.5D 바닥 타원의 격자 표현은 정하지 않고 "정할 것"에 남김
 - 내 판단: (작성 필요)
+
+## 2026-12-07 18:45 · v1 공식 벤치마크 1회차(5단계 전체)
+- 단계: 측정
+- 요청(프롬프트 요약): "v1 공식 벤치마크를 전체 단계로 돌려줘(--version v1 --seed 42). 측정하는 동안 다른 작업은 하지 마." 단계별 평균 FPS·1% low 표, PC 사양과 실행 환경을 같은 폴더에 기록
+- 한 일: `.venv\Scripts\python.exe main.py --bench --version v1 --seed 42`로 5단계 전체 실행, 측정 중 다른 명령 실행 안 함. 끝난 뒤 CSV 확인, PC 사양·OS·Python·pygame-ce·전원·커밋을 bench/results/v1_20261207-1805_env.md에 기록
+- 결과: bench/results/v1_20261207-1805.csv (총 2,242초). avg_fps / low1_fps = 100: 307.65 / 179.33, 500: 35.95 / 27.82, 1000: 9.46 / 6.49, 2000: 2.40 / 1.66, 5000: 0.39 / 0.33. 바뀐 파일 bench/results/v1_20261207-1805.csv, v1_20261207-1805_env.md, docs/progress.md, ai-log.md
+- 막힌 점/실패: 첫 실행이 시스템 Python(pygame 없음)으로 돌아 바로 ModuleNotFoundError로 끝남(측정 없음, CSV 없음). 프로젝트 .venv의 Python으로 다시 실행
+- 내 판단: (작성 필요)
