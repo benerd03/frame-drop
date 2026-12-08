@@ -43,8 +43,15 @@ def _draw_xp_bar(screen, exp):
     fill = int(w * exp.xp / exp.needed)
     if fill > 0:
         pygame.draw.rect(screen, config.COLOR_XP_BAR, (0, 0, fill, XP_BAR_H))
-    label = font(18).render(f"Lv {exp.level}   {exp.xp} / {exp.needed}", True, config.COLOR_TEXT)
-    screen.blit(label, (8, 1))
+    text = f"Lv {exp.level}   {exp.xp} / {exp.needed}"
+    # 밝은 바(#BFF8FF) 위는 어두운 글자, 빈 부분은 밝은 글자로 나눠 그린다
+    old_clip = screen.get_clip()
+    screen.set_clip(pygame.Rect(fill, 0, w - fill, XP_BAR_H).clip(old_clip))
+    screen.blit(font(18).render(text, True, config.COLOR_TEXT), (8, 1))
+    if fill > 0:
+        screen.set_clip(pygame.Rect(0, 0, fill, XP_BAR_H).clip(old_clip))
+        screen.blit(font(18).render(text, True, config.COLOR_XP_TEXT_ON_BAR), (8, 1))
+    screen.set_clip(old_clip)
 
 
 def _draw_hp_bar(screen, player):

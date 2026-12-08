@@ -72,6 +72,7 @@ def snap(v, step=config.PIXEL_SCALE):
 
 
 def blit_center(screen, surf, x, y):
-    """그림 가운데를 (x, y)에 맞춰 그린다. 위치는 3px 단위로 반올림."""
+    """그림 가운데를 (x, y)에 맞춰 그린다. 왼쪽 위 모서리를 3px 단위로 반올림해 도트 격자에 맞춘다
+    (가로·세로가 짝수 칸이면 가운데를 반올림한 것과 같다)."""
     w, h = surf.get_size()
-    screen.blit(surf, (snap(x) - w // 2, snap(y) - h // 2))
+    screen.blit(surf, (snap(x - w / 2), snap(y - h / 2)))

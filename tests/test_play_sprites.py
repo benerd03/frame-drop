@@ -128,3 +128,21 @@ def test_hit_slime_uses_white_plate_with_outline():
                 assert got == tuple(a[:3])
                 seen.add(got)
     assert (255, 255, 255) in seen and (0x0B, 0x0D, 0x14) in seen  # 흰 몸 + 남은 외곽선
+
+
+def test_pickup_diamond_in_play_circle_in_bench_and_xp_rule_kept():
+    for play in (False, True):
+        scene = PlayScene(load_engine("v1"), 42)
+        scene.pickups.add(300, 0, 1)
+        r, screen = _renderer(play)
+        r.draw_world(scene)
+        ox, oy = scene.camera.offset
+        c = tuple(screen.get_at((int(300 + ox), int(oy)))[:3])
+        assert (c == config.COLOR_PICKUP) == (not play)
+        if play:
+            left, top = round((300 + ox - 10.5) / 3) * 3, round((oy - 10.5) / 3) * 3
+            assert left % 3 == 0 and top % 3 == 0
+            assert tuple(screen.get_at((left + 9, top + 3))[:3]) == (0xBF, 0xF8, 0xFF)  # 3열 1행 C
+    # 판정 반경은 그대로
+    from entities.pickup import DataFragment
+    assert DataFragment.radius == config.PICKUP_RADIUS == 5

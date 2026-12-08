@@ -17,3 +17,8 @@ def test_enemy_frames():
     assert check_frames(se.LEAK_ANIM, se.PALETTE) == (14, 14)
     assert check_frames(se.LEAK_SMALL_ANIM, se.PALETTE) == (8, 8)
     assert check_frames(se.WORM_ANIM, se.PALETTE) == (16, 10)
+
+
+def test_pickup_frames():
+    from assets import sprites_pickups as sp
+    assert check_frames(sp.FRAGMENT_ANIM, sp.PALETTE) == (7, 7)

@@ -6,6 +6,7 @@ import pygame
 import config
 from assets.sprites import BLINK, DEV, IDLE, PALETTE, WALK1, WALK2
 from assets.sprites_enemies import PALETTE as ENEMY_PALETTE, SLIME_ANIM
+from assets.sprites_pickups import FRAGMENT_ANIM, PALETTE as PICKUP_PALETTE
 from entities.enemies import SLIME
 from entities.projectile import DRONE
 from ui.pixel_sprites import PixelAnim, blit_center
@@ -36,6 +37,7 @@ class Renderer:
         # 도트 그림(GDD v2.9, 일반 플레이 전용). 시작할 때 배율 3으로 한 번만 만든다.
         self.player_anim = PixelAnim([IDLE, BLINK, WALK1, WALK2], PALETTE)
         self.enemy_anims = {SLIME: PixelAnim(SLIME_ANIM, ENEMY_PALETTE)}  # handoff-01, 36 px
+        self.fragment_anim = PixelAnim(FRAGMENT_ANIM, PICKUP_PALETTE)  # 데이터 조각 마름모 + 반짝임
         # 플레이어 걷기·방향은 렌더러가 위치 변화로 판단한다(Player는 바꾸지 않음)
         self._p_pos = None
         self._p_moved_at = -1.0
@@ -48,8 +50,11 @@ class Renderer:
         ox += sx
         oy += sy
         self._draw_grid(ox, oy)
-        self._draw_pickups(scene.pickups, ox, oy)
         play = self.play_visuals
+        if play:
+            self._draw_pickups_sprite(scene.pickups, ox, oy, scene.elapsed)
+        else:
+            self._draw_pickups(scene.pickups, ox, oy)
         if play:
             self._track_hits(scene.enemies, scene.elapsed)
             self._draw_enemies_sprite(scene.enemies, ox, oy, scene.elapsed, scene.player.x)
@@ -249,3 +254,23 @@ class Renderer:
             surf = anim.get(tick + u, flip=x > player_x, white=hit)
             sw, sh = surf.get_size()
             blit(surf, (int(round(sx / step)) * step - sw // 2, int(round(sy / step)) * step - sh // 2))
+
+    def _draw_pickups_sprite(self, field, ox, oy, now):
+        """일반 플레이: 데이터 조각을 #BFF8FF 작은 마름모로(ART.md), 1.6초마다 0.2초 반짝임.
+        조각마다 위치로 반짝이는 때를 엇갈린다. 흡수 판정 r5 그대로."""
+        blit = self.screen.blit
+        normal = self.fragment_anim.get(0)
+        sparkle = self.fragment_anim.get(1)
+        half = normal.get_width() / 2
+        w, h = self.screen.get_size()
+        every = config.PICKUP_SPARKLE_EVERY
+        on = every - config.PICKUP_SPARKLE_TIME
+        step = config.PIXEL_SCALE
+        for x, y in zip(field.x, field.y):
+            sx = x + ox
+            sy = y + oy
+            if -half <= sx <= w + half and -half <= sy <= h + half:
+                phase = ((int(x) * 7 + int(y) * 13) % 16) / 16 * every
+                surf = sparkle if (now + phase) % every >= on else normal
+                blit(surf, (int(round((sx - half) / step)) * step, int(round((sy - half) / step)) * step))
+
