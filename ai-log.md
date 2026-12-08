@@ -375,3 +375,11 @@
 - 결과: 테스트 96개 통과. 일반 플레이 30초 실행 확인, 사진 docs/screenshots/20261208-design-3-slime.png. --bench 그림 픽셀 해시 작업 전과 같음. 바뀐 파일 assets/sprites_enemies.py, engine/render_pygame.py, config.py(ENEMY_ANIM_FRAME), tests/test_sprites.py·test_play_sprites.py·test_balance.py, ai-log.md
 - 막힌 점/실패: tests/test_balance.py의 피격 흰색 테스트가 "안 맞은 슬라임 가운데 = COLOR_SLIME(원)"을 확인하고 있어 실패. 슬라임이 도트가 된 것이 의도라 "안 맞으면 흰색이 아니다"로 고침. handoff-01 7절의 비교 장면(20261206-play.png)은 v2.7 밸런스로 장면이 달라져 1:1 비교는 못 함
 - 내 판단: (작성 필요)
+
+## 2026-12-08 11:52 · 디자인 반영 4단계: 피격 흰색을 도트 흰색 판으로
+- 단계: 구현
+- 요청(프롬프트 요약): "피격 흰색을 지금의 원에서 도트 모양 흰색 판으로."
+- 한 일: 피격 뒤 0.08초 안의 슬라임은 같은 프레임·같은 방향의 흰색 판("."과 "K"를 뺀 칸이 흰색, 1단계 캐시)으로 그림. 피격 판단(렌더러의 uid → 시각 기록)은 그대로. 도트가 없는 종류는 흰 원 그대로. 테스트 1개(흰 몸 + 외곽선 남음)
+- 결과: 테스트 97개 통과. 일반 플레이 30초 실행 확인, 사진 docs/screenshots/20261208-design-4-hitwhite.png(12초, 해킹 범위 아래쪽 흰색 판 슬라임). --bench 그림 픽셀 해시 작업 전과 같음. 바뀐 파일 engine/render_pygame.py, tests/test_play_sprites.py, ai-log.md
+- 막힌 점/실패: 같은 장면(해킹 Lv3)에서는 초반 슬라임이 한 방에 죽어 흰색 판이 찍히지 않음. 사진만 해킹 Lv4(0.5초마다 죽지 않는 피해)로 찍음
+- 내 판단: (작성 필요)

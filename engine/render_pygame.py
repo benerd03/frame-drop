@@ -222,7 +222,7 @@ class Renderer:
     def _draw_enemies_sprite(self, pool, ox, oy, now, player_x):
         """일반 플레이: 도트가 있는 적은 도트로(handoff-01). 프레임 = (int(게임 시각 / 0.15) + uid) % 4,
         플레이어보다 오른쪽이면 좌우 반전, 그림 가운데 = 충돌 원 중심(3px 반올림). 충돌 r10 그대로.
-        피격 뒤 0.08초 안의 적은 흰색 원. 도트가 없는 종류는 원."""
+        피격 뒤 0.08초 안의 적은 같은 프레임의 흰색 판(외곽선 K는 그대로). 도트가 없는 종류는 원(피격 시 흰 원)."""
         circle = pygame.draw.circle
         screen = self.screen
         blit = screen.blit
@@ -241,13 +241,11 @@ class Renderer:
             if sx < -m or sx > w + m or sy < -m or sy > h + m:
                 continue
             t = hit_at.get(u)
-            if t is not None and t > limit:
-                circle(screen, white, (sx, sy), r)
-                continue
+            hit = t is not None and t > limit
             anim = anims.get(k)
             if anim is None:
-                circle(screen, colors[k], (sx, sy), r)
+                circle(screen, white if hit else colors[k], (sx, sy), r)
                 continue
-            surf = anim.get(tick + u, flip=x > player_x)
+            surf = anim.get(tick + u, flip=x > player_x, white=hit)
             sw, sh = surf.get_size()
             blit(surf, (int(round(sx / step)) * step - sw // 2, int(round(sy / step)) * step - sh // 2))

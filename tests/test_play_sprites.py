@@ -103,3 +103,28 @@ def test_slime_flips_toward_player_and_frames_stagger_by_uid():
                 a = surf.get_at((px, py))
                 if a.a:
                     assert got.get_at((px, py))[:3] == a[:3]
+
+
+def test_hit_slime_uses_white_plate_with_outline():
+    scene = _slime_scene(300)
+    r, screen = _renderer(True)
+    r.draw_world(scene)
+    scene.enemies.hp[0] -= 1
+    scene.elapsed = 1 / 60
+    r.draw_world(scene)
+    ox, oy = scene.camera.offset
+    u = scene.enemies.uid[0]
+    tick = int(scene.elapsed / config.ENEMY_ANIM_FRAME)
+    surf = r.enemy_anims[0].get(tick + u, flip=True, white=True)
+    sw, sh = surf.get_size()
+    left = round((300 + ox) / 3) * 3 - sw // 2
+    top = round(oy / 3) * 3 - sh // 2
+    seen = set()
+    for px in range(sw):
+        for py in range(sh):
+            a = surf.get_at((px, py))
+            if a.a:
+                got = tuple(screen.get_at((left + px, top + py))[:3])
+                assert got == tuple(a[:3])
+                seen.add(got)
+    assert (255, 255, 255) in seen and (0x0B, 0x0D, 0x14) in seen  # 흰 몸 + 남은 외곽선
