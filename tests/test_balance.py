@@ -32,12 +32,13 @@ def test_lv1_dps_doubled_and_rises_to_lv5(dps):
 
 
 def test_spawn_rate_accelerates():
+    m = config.SPAWN_MULT  # v2.12 등장량 배율
     rate = Spawner.rate
-    assert rate(0) == 2.0
-    assert rate(30) == 3.0
-    assert rate(60) == pytest.approx(4.3)
-    assert rate(180) == pytest.approx(12.5)
-    assert rate(300) == pytest.approx(25.5)
+    assert rate(0) == pytest.approx(2.0 * m)
+    assert rate(30) == pytest.approx(3.0 * m)
+    assert rate(60) == pytest.approx(4.3 * m)
+    assert rate(180) == pytest.approx(12.5 * m)
+    assert rate(300) == pytest.approx(25.5 * m)
     gaps = [rate(30 * (k + 1)) - rate(30 * k) for k in range(16)]
     assert gaps == sorted(gaps) and gaps[-1] > gaps[0]
 
@@ -54,7 +55,7 @@ def test_spawner_applies_hp_mult_to_new_enemies_only():
     pool.spawn(SLIME, 0, 0)
     import random
     sp = Spawner(random.Random(1))
-    sp.update(1.0, 300.0, pool, 0, 0)  # 5:00, 초당 25.5마리 → 1초에 25마리
+    sp.update(1.0, 300.0, pool, 0, 0)  # 5:00, 초당 25.5 × SPAWN_MULT마리
     base = ENEMY_TYPES[SLIME].hp
     assert pool.hp[0] == base                                  # 이미 있던 적은 그대로
     assert pool.count > 1 and all(h == base * 1.5 for h in pool.hp[1:])
@@ -124,3 +125,19 @@ def test_hit_white_off_draws_like_before():
     r.draw_world(scene)
     assert _pixel(screen, scene, 0) == config.COLOR_SLIME
     assert r._hit_at == {}
+
+
+def test_spawn_mult_scales_count_only(monkeypatch):
+    """v2.12: SPAWN_MULT는 마리 수만 바꾸고 HP는 그대로. 1.5~2 사이 값으로 바꿔도 비례한다."""
+    import random
+    base = ENEMY_TYPES[SLIME].hp
+    counts = {}
+    for m in (1.0, 1.5, 2.0):
+        monkeypatch.setattr(config, "SPAWN_MULT", m)
+        pool = load_engine("v1").EnemyPool(ENEMY_TYPES)
+        sp = Spawner(random.Random(1))
+        for _ in range(610):              # 약 10.2초, 초당 2 × m (경계에서 부동소수점 오차를 피함)
+            sp.update(config.SIM_DT, 0.0, pool, 0, 0)
+        counts[m] = pool.count
+        assert all(h == base for h in pool.hp)
+    assert counts == {1.0: 20, 1.5: 30, 2.0: 40}

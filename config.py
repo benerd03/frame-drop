@@ -49,6 +49,7 @@ SPAWN_RATE_START = 2.0       # 초당 마리
 SPAWN_RATE_STEP = 1.0        # 첫 증가량(초당 마리)
 SPAWN_RATE_ACCEL = 0.3       # 증가량이 주기마다 이만큼 커진다: k번째 주기 뒤 2 + k + 0.3·k(k−1)/2
 SPAWN_RATE_INTERVAL = 30.0   # 증가 주기(초)
+SPAWN_MULT = 1.75            # 적 등장량 배율(GDD v2.12). 1.5~2 사이에서 조정. 적 HP·속도·경험치는 그대로, 벤치마크는 영향 없음
 ENEMY_HP_MULT = 1.5          # 새로 생기는 일반 적 HP × 1.5^(경과 시간 // 300초)
 ENEMY_HP_INTERVAL = 300.0
 SPAWN_MARGIN_MIN = 50        # 화면 가장자리 바깥 띠(px)
