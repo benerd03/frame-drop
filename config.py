@@ -150,6 +150,7 @@ PROJECTILE_RADIUS = 4
 
 # ── LOAD와 개발자 상태 ───────────────────────────────
 LOAD_CAP_START = 400
+LOAD_PER_PICKUP = 0.5        # 바닥에 남은 데이터 조각 1개의 LOAD 몫(GDD v2.11). 오브젝트 수(total_objects)에는 넣지 않는다
 LOAD_CAP_MULT = 1.5          # 중간보스를 잡을 때마다
 LOAD_TRIGGER_FRAMES = 30     # LOAD 100% 이상이 이만큼 이어지면 중간보스(0.5초)
 # (하한 %, 상태 글자, 게이지 색). 보스전 중에는 LOAD_STATE_BOSS

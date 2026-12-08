@@ -214,7 +214,7 @@ class PlayScene(Scene):
 
         gained = self.pickups.update(dt, player.x, player.y, player.radius, player.absorb_radius)
 
-        self.load.update(count_objects(self))
+        self.load.update(count_objects(self), self.pickups.count)
         if self.load.boss_ready:
             self.developer.begin(self)
         self.developer.tick_force(dt, self)  # 안전장치: 3분 동안 LOAD 판정이 없으면 경고 뒤 강제 등장

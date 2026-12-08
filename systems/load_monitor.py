@@ -1,7 +1,8 @@
 """LOAD 계산 (GDD "LOAD와 보스").
 
-LOAD = (적 + 투사체 + 드론 + 이펙트) / LOAD_CAP × 100
-데이터 조각과 해킹 범위처럼 상시 표시되는 것은 세지 않는다.
+LOAD = (적 + 투사체 + 드론 + 이펙트 + 바닥 데이터 조각 × 0.5) / LOAD_CAP × 100   (조각은 GDD v2.11)
+해킹 범위처럼 상시 표시되는 것은 세지 않는다. 데이터 조각은 count_objects(F3·벤치마크 total_objects)에는
+넣지 않고 LOAD 값에만 더한다.
 """
 import config
 
@@ -21,15 +22,18 @@ class LoadMonitor:
 
     def __init__(self, cap=config.LOAD_CAP_START):
         self.cap = cap
-        self.objects = 0
+        self.objects = 0        # count_objects 값(벤치마크 total_objects). 조각은 제외
+        self.pickups = 0        # 바닥에 남은 데이터 조각 수
         self.value = 0.0        # 실제 LOAD(%). 100을 넘을 수 있다
         self.over_frames = 0    # LOAD 100% 이상이 이어진 시뮬레이션 프레임 수
         self.boss_fight = False
 
-    def update(self, objects):
-        """스텝마다 한 번. 보스전 중에도 값은 계산하지만 등장 판정은 하지 않는다."""
+    def update(self, objects, pickups=0):
+        """스텝마다 한 번. 보스전 중에도 값은 계산하지만 등장 판정은 하지 않는다.
+        pickups = 바닥에 남은 데이터 조각 수(1개 = LOAD_PER_PICKUP). 벤치마크는 조각이 없어 0."""
         self.objects = objects
-        self.value = objects / self.cap * 100.0
+        self.pickups = pickups
+        self.value = (objects + config.LOAD_PER_PICKUP * pickups) / self.cap * 100.0
         if self.boss_fight or self.value < 100.0:
             self.over_frames = 0
         else:

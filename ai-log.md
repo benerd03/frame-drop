@@ -407,3 +407,11 @@
 - 결과: 테스트 106개 통과. 공격 우선 시뮬레이션(시드 42, 무적, 원 이동, 8:00까지): 첫 보스 6:22 → 3:04(경고 3:00), 둘째 6:22(경고 6:18). 바뀐 파일 config.py, systems/developer.py, core/scene.py, ui/hud.py, tests/test_boss_force.py, docs/GDD.md, ai-log.md
 - 막힌 점/실패: 없음. GDD·코드에 중간보스 최대 횟수 규칙(하드 상한)은 없고 "보통 2~4번"만 있어 따로 넣지 않음
 - 내 판단: (작성 필요)
+
+## 2026-12-08 12:15 · 바닥 데이터 조각을 LOAD에 셈(조각 1개 = 0.5, GDD v2.11)
+- 단계: 구현
+- 요청(프롬프트 요약): "바닥에 남은 데이터 조각도 LOAD에 센다(조각 1개 = LOAD 0.5). 개발자 상태 문구와 LOAD 게이지는 지금처럼 동작." "--bench에는 영향이 없어야 한다"
+- 한 일: GDD v2.11과 LOAD 공식을 먼저 고침. LoadMonitor.update(objects, pickups=0)로 LOAD 값에만 조각 × LOAD_PER_PICKUP(0.5)을 더함. count_objects(F3·벤치마크 total_objects)는 그대로라 벤치마크 CSV 값과 BenchScene 호출(조각 인자 없음)은 바뀌지 않음. 상태 문구·게이지·등장 판정은 같은 코드. 테스트 2개(tests/test_load.py)
+- 결과: 테스트 108개 통과. 공격 우선 시뮬레이션(v2.10 다음): 3:00 LOAD 20.2% → 86.8%, 보스 3:04(강제), 4:15, 5:27, 7:17로 8분에 4번. 바뀐 파일 config.py, systems/load_monitor.py, core/scene.py, tests/test_load.py, docs/GDD.md, ai-log.md
+- 막힌 점/실패: 시뮬레이션은 원을 그리며 움직여 조각을 거의 못 주워 5:00에 바닥 조각 1,074개(LOAD 약 67%p 몫)라 직접 플레이보다 조각 효과가 크게 나옴. 보스 간격(약 70초)도 짧아짐
+- 내 판단: (작성 필요)

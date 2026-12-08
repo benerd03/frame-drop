@@ -107,3 +107,26 @@ def test_projectile_hit_makes_flash():
     scene.projectiles.spawn(0, 30.0, 0.0, 0.0, 0.0, 1, 1)
     scene.update_world(config.SIM_DT)
     assert scene.effects.count >= 1
+
+
+def test_floor_pickups_add_half_each_to_load_but_not_object_count():
+    """GDD v2.11: 바닥 조각 1개 = LOAD 0.5. count_objects(벤치마크 total_objects)에는 넣지 않는다."""
+    m = LoadMonitor()
+    m.update(200, 100)
+    assert m.objects == 200 and m.value == pytest.approx((200 + 50) / 400 * 100)
+    scene = PlayScene(load_engine("v1"), 1)
+    for i in range(10):
+        scene.pickups.add(1000.0 + i, 1000.0, 1)  # 흡수 반경 밖
+    scene.step(config.SIM_DT)
+    assert scene.load.pickups == 10
+    assert scene.load.objects == count_objects(scene)
+    assert scene.load.value == pytest.approx((count_objects(scene) + 5) / 400 * 100)
+
+
+def test_pickups_alone_can_trigger_boss_and_drive_state():
+    m = LoadMonitor()
+    m.update(0, 400)                      # 조각 400개 = LOAD 50%
+    assert m.value == pytest.approx(50.0) and m.state[0] == config.LOAD_STATES[1][1]
+    for _ in range(config.LOAD_TRIGGER_FRAMES):
+        m.update(100, 600)                # 100 + 300 = 400 → 100%
+    assert m.boss_ready
