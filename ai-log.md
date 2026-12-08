@@ -335,3 +335,11 @@
 - 결과: 테스트 68개 통과. 공격 우선 첫 보스 7:17 → 4:31, 첫 1분 최대 적 67 → 25. 벤치마크 100마리 total_objects 111.4(같음), avg_fps 313.99, low1_fps 194.45(공식 3회 범위 안). 바뀐 파일 config.py, systems/spawner.py, engine/pool_list.py, engine/render_pygame.py, skills/base.py·drone.py·packet_shot.py, bench/benchmark.py, tests 2개, docs/GDD.md·ART.md·progress.md, docs/screenshots/20261208-drone-shot.png, ai-log.md
 - 막힌 점/실패: 자동 이동은 무적 없이는 1분 40초쯤 죽어서 시뮬레이션은 무적으로 돌림. 가속 0.5는 첫 보스 3:49·8분 적 1,045마리로 너무 가팔라 0.3으로 바꿈. 첫 보스 뒤 보스 간격이 70~130초로 짧음(남은 문제로 기록). 드론 그림 테스트 하나가 궤도 각도 차이로 처음 실패해 테스트를 고침
 - 내 판단: (작성 필요)
+
+## 2026-12-08 11:30 · 과전류·서버 폭격 추가(GDD v2.8)
+- 단계: 구현
+- 요청(프롬프트 요약): "공격 스킬이 너무 적어. M5에 있던 과전류와 서버 폭격을 지금 넣자". 미정 항목 추천값을 먼저 보여 주고 확인 뒤 구현("추천값 그대로 확정"), 이펙트는 ART.md대로, 벤치마크 영향 없음, 시뮬레이션 표. 중간에 "밸런스는 M5에서 디자인 반영한 뒤에... 첫 보스 4~6분이 깨졌을 때만 최소한으로 조정"
+- 한 일: skills/overcurrent.py(300 px 첫 대상, 150 px 연쇄, 재타격 없음), skills/server_bombard.py(화면 안 무작위 적, 0.6초 예고 뒤 착탄, 스킬 난수 분리), entities/effect.py에 Zap·BombWarning·BombBeam·BombRipple, config 수치, SKILL_TYPES 등록, scene.skill_rng. 테스트 7개(tests/test_new_skills.py). F12 사진 2장. 시뮬레이션으로 첫 보스가 늦어진 것을 보고 가속 0.4를 시험했다가 두 방식 모두 4~6분을 벗어나 0.3으로 되돌림
+- 결과: 테스트 75개 통과. 시뮬레이션 첫 보스: 첫 선택지 4:07, 공격 우선 6:34(4~6분을 34초 벗어남, M5 밸런스로 미룸). 벤치마크 100마리 total_objects 111.4(같음), avg_fps 320.97, low1_fps 203.34. 바뀐 파일 config.py, core/scene.py, entities/effect.py, skills/__init__.py·overcurrent.py·server_bombard.py, tests/test_new_skills.py, docs/GDD.md·ART.md·progress.md, docs/screenshots 2장, ai-log.md
+- 막힌 점/실패: 보스 생성자 인자 순서를 잘못 써 테스트 1개가 처음 실패. 예고 원 점선이 안 보였는데 SRCALPHA 면에서 채움이 점선을 덮어쓴 것이라 그리는 순서를 바꿈. 스크린샷 조건이 너무 엄격해 두 번 못 찍음. 스폰 가속만으로는 두 선택 방식의 첫 보스를 함께 4~6분에 맞출 수 없음
+- 내 판단: (작성 필요)

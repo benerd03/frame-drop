@@ -49,6 +49,8 @@ class PlayScene(Scene):
         self.rng = random.Random(seed)  # 적 스폰
         # 증강 선택용 난수는 따로 둔다: 무엇을 골랐는지가 적 배치를 바꾸지 않게
         self.augment_rng = random.Random(None if seed is None else f"{seed}:augment")
+        # 스킬 안의 무작위(서버 폭격 위치)도 따로: 스킬이 무엇을 노렸는지가 적 배치를 바꾸지 않게
+        self.skill_rng = random.Random(None if seed is None else f"{seed}:skill")
         self.player = Player()
         self.camera = Camera()
         self.enemies = engine.EnemyPool(ENEMY_TYPES)

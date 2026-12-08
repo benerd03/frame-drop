@@ -2,6 +2,9 @@
 from skills.drone import Drone
 from skills.firewall import Firewall
 from skills.hack import Hack
+from skills.overcurrent import Overcurrent
 from skills.packet_shot import PacketShot
+from skills.server_bombard import ServerBombard
 
-SKILL_TYPES = (PacketShot, Drone, Hack, Firewall)
+# v2.8: 과전류·서버 폭격을 M5에서 당겨 추가(바이러스·메모리 흡수는 M5)
+SKILL_TYPES = (PacketShot, Drone, Hack, Firewall, Overcurrent, ServerBombard)
