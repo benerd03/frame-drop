@@ -6,6 +6,13 @@
 - M3 부하와 측정 (2026-12-08, `m3` 태그): 사용자 결정으로 직접 플레이 대신 시뮬레이션과 테스트를 근거로 태그. 근거: 시드 42 시뮬레이션에서 LOAD 100% → 중간보스 등장(v2.7 공격 우선 4:31, v2.8 첫 선택지 4:07·공격 우선 6:34), 테스트 75개 통과(tests/test_boss.py·test_load.py 포함), v1 공식 측정 3회. **직접 플레이로 보스 확인은 남음**
 
 ## 현재 작업 중
+- M4 최적화 (2026-12-08 시작). 1단계 v2 공간 해싱 끝(측정은 아직 안 함). 다음: v2 측정, v3 numpy
+- M4 1단계 v2 (engine/collision_v2.py): GDD 모듈 조합 표대로 충돌만 collision_v2, 풀(pool_list)·이동(movement_py)·렌더링(render_pygame)은 v1 그대로
+  - separate_enemies: 격자 32 px. v1과 같은 순서(i 오름차순, j 오름차순)·같은 계산식으로 겹칠 수 있는 쌍만 처리. 밀린 적은 바로 격자 칸을 고치고, i가 후보를 찾은 중심에서 16 px(거리)보다 멀어지면 남은 j의 후보를 다시 찾음 → v1과 비트 단위로 같은 결과
+  - projectiles_vs_enemies: 적 격자를 한 번 만들고 투사체마다 후보를 번호순으로 정렬해 v1과 같은 순서로 맞힘(관통 수 제한 때문)
+  - enemies_vs_player, damage_in_radius: O(n)이라 격자 이득이 없어 v1 구현을 그대로 씀
+  - 확인: tests/test_v2_equivalence.py(인터페이스 같음, 몰린 적 밀어내기 36가지 비트 단위 같음, 투사체 충돌 10가지 같음, 일반 플레이 30초와 벤치마크 500마리 120스텝 v1 = v2), test_determinism이 v2도 돌림. 테스트 82개 통과
+  - "M4 부담" 목록 대응(v2): EnemyPool.uid·find_k_nearest·remove_dead 반환·spawn(hp)·hp 인덱스 쓰기·x/y/hp 직접 읽기, ProjectilePool.last_hit·vx/vy, 보스 탄 두 번째 ProjectilePool = pool_list 그대로라 같음. move_enemies 감속 인자·knockback·relocate = movement_py 그대로라 같음. 렌더러의 uid·hp 읽기(피격 흰색)·드론 그림 = render_pygame 그대로라 같음. damage_in_radius·enemies_vs_player = v1 함수 그대로. projectiles_vs_enemies의 명중 위치 목록 반환·separate_enemies = collision_v2에서 같은 이름·같은 반환값으로 새로 구현. v3(pool_numpy·movement_v3)에서 나머지 항목을 다시 맞춰야 함
 - M3 부하와 측정 (GDD v2.1). 순서: 1 벤치마크·F3 → 2 LOAD·개발자 상태 → 3 중간보스 → 4 일회용 → 5 이펙트·F12 → 전체 측정과 태그
 - 끝난 단계: 1 (벤치마크 모드, CSV, F3 디버그, v1 예비 측정), 2 (LOAD·개발자 상태 HUD), 3 (중간보스), 4 (일회용 증강), 5 (이펙트·F12). 단위 1~5 구현과 커밋 끝
 - 2026-12-01 세션 종료: 사용자 요청으로 `v1` 태그를 이 시점(M3-5 이후)에 붙임. 태그 시점의 측정 CSV는 예비 측정 1개(5,000 단계 없음, 이펙트·LOAD 게이지 넣기 전)뿐

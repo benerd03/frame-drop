@@ -343,3 +343,11 @@
 - 결과: 테스트 75개 통과. 시뮬레이션 첫 보스: 첫 선택지 4:07, 공격 우선 6:34(4~6분을 34초 벗어남, M5 밸런스로 미룸). 벤치마크 100마리 total_objects 111.4(같음), avg_fps 320.97, low1_fps 203.34. 바뀐 파일 config.py, core/scene.py, entities/effect.py, skills/__init__.py·overcurrent.py·server_bombard.py, tests/test_new_skills.py, docs/GDD.md·ART.md·progress.md, docs/screenshots 2장, ai-log.md
 - 막힌 점/실패: 보스 생성자 인자 순서를 잘못 써 테스트 1개가 처음 실패. 예고 원 점선이 안 보였는데 SRCALPHA 면에서 채움이 점선을 덮어쓴 것이라 그리는 순서를 바꿈. 스크린샷 조건이 너무 엄격해 두 번 못 찍음. 스폰 가속만으로는 두 선택 방식의 첫 보스를 함께 4~6분에 맞출 수 없음
 - 내 판단: (작성 필요)
+
+## 2026-12-08 11:50 · M4-1 v2 공간 해싱(collision_v2)
+- 단계: 최적화
+- 요청(프롬프트 요약): "M4 1단계 v2 공간 해싱 시작하자. GDD 버전 표대로 collision_v2.py만 새로 만들고 pool_list·movement_py·render_pygame은 v1 그대로". "M4 부담" engine 함수를 v1과 같은 이름·같은 반환값으로, "v1과 결과가 같은지 결정성 테스트로 확인", "측정은 아직 하지 마"
+- 한 일: engine/collision_v2.py(격자 32 px). separate_enemies는 v1의 순서 의존 밀어내기와 같은 결과를 내도록 같은 순서로 겹칠 수 있는 쌍만 처리, 밀린 적은 격자를 바로 고치고 i가 16 px 넘게 밀리면 후보를 다시 찾음. projectiles_vs_enemies는 후보를 번호순 정렬. O(n) 함수 2개는 v1 그대로. engine/__init__.py에 v2 등록. tests/test_v2_equivalence.py 5개
+- 결과: 테스트 82개 통과(v2 결정성 포함). v1 = v2를 몰린 적 밀어내기 36가지·투사체 충돌 10가지·일반 플레이 30초·벤치마크 500마리 120스텝에서 비트 단위로 확인. 다시 찾기 경로는 800마리에서 25번 실행됨. 측정 안 함. 바뀐 파일 engine/collision_v2.py, engine/__init__.py, tests/test_v2_equivalence.py, docs/progress.md, ai-log.md
+- 막힌 점/실패: 처음에 다시 찾기 조건을 축마다(|dx|, |dy|)로 써서 대각선 이동 때 최대 √2배까지 놓칠 수 있었음. 테스트 전에 발견해 거리 조건으로 고침
+- 내 판단: (작성 필요)

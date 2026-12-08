@@ -5,8 +5,8 @@ GDD "기술 구조"의 모듈 조합 표대로 풀 저장소·이동·충돌·�
 """
 from types import SimpleNamespace
 
-# 구현된 버전만 둔다. v2~v4는 M4, v5는 M6에서 추가한다.
-SUPPORTED_VERSIONS = ("v1",)
+# 구현된 버전만 둔다. v3~v4는 M4, v5는 M6에서 추가한다.
+SUPPORTED_VERSIONS = ("v1", "v2")
 
 
 def load_engine(version="v1"):
@@ -17,6 +17,11 @@ def load_engine(version="v1"):
         from engine import pool_list as pool
         from engine import movement_py as movement
         from engine import collision_v1 as collision
+        from engine import render_pygame as render
+    elif version == "v2":  # v1에서 충돌만 공간 해싱으로
+        from engine import pool_list as pool
+        from engine import movement_py as movement
+        from engine import collision_v2 as collision
         from engine import render_pygame as render
 
     return SimpleNamespace(
