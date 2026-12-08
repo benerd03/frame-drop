@@ -190,6 +190,7 @@ PLAYER_WALK_FRAME = 0.2          # 걷기 WALK1/WALK2 번갈아(초)
 PLAYER_BLINK_EVERY = 2.0         # 대기 중 깜빡임 주기(초)
 PLAYER_BLINK_TIME = 0.15         # 깜빡임 길이(초)
 PLAYER_MOVING_HOLD = 0.05        # 마지막 이동 뒤 이 시간까지 걷는 그림(그리기가 스텝보다 잦을 때 끊김 방지)
+ENEMY_ANIM_FRAME = 0.15          # 슬라임 출렁임 프레임 시간(초, handoff-01)
 COLOR_BOSS_BORDER = (255, 59, 92)
 COLOR_BOSS_BULLET = (255, 110, 70)
 

@@ -101,13 +101,13 @@ def test_hit_white_for_0_08_seconds_then_back():
     scene.elapsed = 1 / 60
     r.draw_world(scene)
     assert _pixel(screen, scene, 0) == config.COLOR_HIT_WHITE
-    assert _pixel(screen, scene, 1) == config.COLOR_SLIME
+    assert _pixel(screen, scene, 1) != config.COLOR_HIT_WHITE  # 일반 플레이는 도트(GDD v2.9)
     scene.elapsed = 1 / 60 + 0.05     # 아직 0.08초 안
     r.draw_world(scene)
     assert _pixel(screen, scene, 0) == config.COLOR_HIT_WHITE
     scene.elapsed = 1 / 60 + 0.1      # 0.08초 지남
     r.draw_world(scene)
-    assert _pixel(screen, scene, 0) == config.COLOR_SLIME
+    assert _pixel(screen, scene, 0) != config.COLOR_HIT_WHITE
 
 
 def test_hit_white_off_draws_like_before():

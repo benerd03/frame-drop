@@ -367,3 +367,11 @@
 - 결과: 테스트 93개 통과. 일반 플레이 30초 실행 확인, 사진 docs/screenshots/20261208-design-2-player.png. --bench 그림 픽셀 해시 작업 전과 같음. 바뀐 파일 engine/render_pygame.py, config.py, tests 2개, ai-log.md
 - 막힌 점/실패: 없음. 플레이어 흰 테두리·빛 번짐(ART.md 규칙 2)은 이번 범위 밖이라 넣지 않음
 - 내 판단: (작성 필요)
+
+## 2026-12-08 11:50 · 디자인 반영 3단계: 슬라임 SLIME_ANIM 도트
+- 단계: 구현
+- 요청(프롬프트 요약): "슬라임을 SLIME_ANIM 도트로(docs/design/handoff-01-sprites_enemies.py를 assets/sprites_enemies.py로 복사, 0.15초, uid로 프레임 엇갈림, 플레이어보다 오른쪽이면 반전). 충돌 r10 그대로."
+- 한 일: handoff 파일을 assets/sprites_enemies.py로 복사(assets/sprites.py는 그대로). 렌더러에 enemy_anims(슬라임 36 px) 캐시, 일반 플레이만 프레임 = (int(게임 시각 / 0.15) + uid) % 4, 플레이어보다 오른쪽이면 반전, 그림 가운데 = 충돌 원 중심(3px 반올림), 화면 밖 건너뜀. 피격 흰색은 이 단계에선 흰 원 그대로(4단계에서 바꿈). 쓰지 않게 된 _draw_enemies_hit_white 삭제. 테스트: 도트 데이터 검사(적 4종), bench 원 유지·반전·uid 엇갈림 2개
+- 결과: 테스트 96개 통과. 일반 플레이 30초 실행 확인, 사진 docs/screenshots/20261208-design-3-slime.png. --bench 그림 픽셀 해시 작업 전과 같음. 바뀐 파일 assets/sprites_enemies.py, engine/render_pygame.py, config.py(ENEMY_ANIM_FRAME), tests/test_sprites.py·test_play_sprites.py·test_balance.py, ai-log.md
+- 막힌 점/실패: tests/test_balance.py의 피격 흰색 테스트가 "안 맞은 슬라임 가운데 = COLOR_SLIME(원)"을 확인하고 있어 실패. 슬라임이 도트가 된 것이 의도라 "안 맞으면 흰색이 아니다"로 고침. handoff-01 7절의 비교 장면(20261206-play.png)은 v2.7 밸런스로 장면이 달라져 1:1 비교는 못 함
+- 내 판단: (작성 필요)

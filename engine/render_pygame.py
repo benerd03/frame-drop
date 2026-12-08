@@ -5,6 +5,8 @@ import pygame
 
 import config
 from assets.sprites import BLINK, DEV, IDLE, PALETTE, WALK1, WALK2
+from assets.sprites_enemies import PALETTE as ENEMY_PALETTE, SLIME_ANIM
+from entities.enemies import SLIME
 from entities.projectile import DRONE
 from ui.pixel_sprites import PixelAnim, blit_center
 
@@ -33,6 +35,7 @@ class Renderer:
         self._hit_at = {}    # uid → 마지막으로 HP가 줄어든 게임 시각(scene.elapsed)
         # 도트 그림(GDD v2.9, 일반 플레이 전용). 시작할 때 배율 3으로 한 번만 만든다.
         self.player_anim = PixelAnim([IDLE, BLINK, WALK1, WALK2], PALETTE)
+        self.enemy_anims = {SLIME: PixelAnim(SLIME_ANIM, ENEMY_PALETTE)}  # handoff-01, 36 px
         # 플레이어 걷기·방향은 렌더러가 위치 변화로 판단한다(Player는 바꾸지 않음)
         self._p_pos = None
         self._p_moved_at = -1.0
@@ -49,7 +52,7 @@ class Renderer:
         play = self.play_visuals
         if play:
             self._track_hits(scene.enemies, scene.elapsed)
-            self._draw_enemies_hit_white(scene.enemies, ox, oy, scene.elapsed)
+            self._draw_enemies_sprite(scene.enemies, ox, oy, scene.elapsed, scene.player.x)
         else:
             self._draw_enemies(scene.enemies, ox, oy)
         if scene.boss is not None:
@@ -178,19 +181,6 @@ class Renderer:
         for u in [u for u, t in hit_at.items() if u not in cur or t < limit]:
             del hit_at[u]
 
-    def _draw_enemies_hit_white(self, pool, ox, oy, now):
-        """_draw_enemies와 같고, 피격 뒤 0.08초 안의 적만 흰색으로."""
-        circle = pygame.draw.circle
-        screen = self.screen
-        colors = [t.color for t in pool.types]
-        hit_at = self._hit_at
-        white = config.COLOR_HIT_WHITE
-        limit = now - config.HIT_WHITE_TIME
-        for x, y, r, k, u in zip(pool.x, pool.y, pool.radius, pool.kind, pool.uid):
-            t = hit_at.get(u)
-            color = white if t is not None and t > limit else colors[k]
-            circle(screen, color, (x + ox, y + oy), r)
-
     def _draw_grid(self, ox, oy):
         screen = self.screen
         screen.fill(config.COLOR_BG)
@@ -228,3 +218,36 @@ class Renderer:
         hurt = player.invuln > 0 and int(player.invuln * 20) % 2 == 0
         surf = self.player_anim.get(frame, flip=self._p_left, white=hurt)
         blit_center(self.screen, surf, player.x + ox, player.y + oy)
+
+    def _draw_enemies_sprite(self, pool, ox, oy, now, player_x):
+        """일반 플레이: 도트가 있는 적은 도트로(handoff-01). 프레임 = (int(게임 시각 / 0.15) + uid) % 4,
+        플레이어보다 오른쪽이면 좌우 반전, 그림 가운데 = 충돌 원 중심(3px 반올림). 충돌 r10 그대로.
+        피격 뒤 0.08초 안의 적은 흰색 원. 도트가 없는 종류는 원."""
+        circle = pygame.draw.circle
+        screen = self.screen
+        blit = screen.blit
+        colors = [t.color for t in pool.types]
+        anims = self.enemy_anims
+        hit_at = self._hit_at
+        white = config.COLOR_HIT_WHITE
+        limit = now - config.HIT_WHITE_TIME
+        tick = int(now / config.ENEMY_ANIM_FRAME)
+        w, h = screen.get_size()
+        m = 30  # 화면 밖 건너뛰기 여유(px): 가장 큰 도트의 절반 이상
+        step = config.PIXEL_SCALE
+        for x, y, r, k, u in zip(pool.x, pool.y, pool.radius, pool.kind, pool.uid):
+            sx = x + ox
+            sy = y + oy
+            if sx < -m or sx > w + m or sy < -m or sy > h + m:
+                continue
+            t = hit_at.get(u)
+            if t is not None and t > limit:
+                circle(screen, white, (sx, sy), r)
+                continue
+            anim = anims.get(k)
+            if anim is None:
+                circle(screen, colors[k], (sx, sy), r)
+                continue
+            surf = anim.get(tick + u, flip=x > player_x)
+            sw, sh = surf.get_size()
+            blit(surf, (int(round(sx / step)) * step - sw // 2, int(round(sy / step)) * step - sh // 2))

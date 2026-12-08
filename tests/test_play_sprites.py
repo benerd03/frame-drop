@@ -60,3 +60,46 @@ def test_player_faces_left_when_moving_left_and_is_render_only():
     assert (a.player.x, a.player.y, count_objects(a)) == (b.player.x, b.player.y, count_objects(b))
     _walk(a, ra, (1, 0))
     assert ra._p_left is False
+
+
+def _slime_scene(x):
+    from entities.enemies import SLIME
+    scene = PlayScene(load_engine("v1"), 42)
+    scene.enemies.spawn(SLIME, x, 0)
+    return scene
+
+
+def test_bench_slime_is_circle_play_slime_is_sprite():
+    ox, oy = _slime_scene(300).camera.offset
+    for play in (False, True):
+        scene = _slime_scene(300)
+        r, screen = _renderer(play)
+        r.draw_world(scene)
+        c = tuple(screen.get_at((int(300 + ox), int(0 + oy)))[:3])
+        # 원은 가운데까지 COLOR_SLIME, 도트는 가운데가 몸·그림자 등 handoff 팔레트 색
+        assert (c == config.COLOR_SLIME) == (not play)
+
+
+def test_slime_flips_toward_player_and_frames_stagger_by_uid():
+    r, _ = _renderer(True)
+    anim = r.enemy_anims[0]
+    # 같은 시각이라도 uid가 다르면 다른 프레임
+    assert anim.get(0 + 0) is not anim.get(0 + 1)
+    # 플레이어 오른쪽(x > 플레이어 x)이면 반전 그림
+    for x, flipped in ((300, True), (-300, False)):
+        scene = _slime_scene(x)
+        rr, screen = _renderer(True)
+        rr.draw_world(scene)
+        ox, oy = scene.camera.offset
+        u = scene.enemies.uid[0]
+        tick = int(scene.elapsed / config.ENEMY_ANIM_FRAME)
+        surf = rr.enemy_anims[0].get(tick + u, flip=flipped)
+        sw, sh = surf.get_size()
+        left = round((x + ox) / 3) * 3 - sw // 2
+        top = round(oy / 3) * 3 - sh // 2
+        got = screen.subsurface((left, top, sw, sh)).copy()
+        for px in range(sw):
+            for py in range(sh):
+                a = surf.get_at((px, py))
+                if a.a:
+                    assert got.get_at((px, py))[:3] == a[:3]
