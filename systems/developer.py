@@ -22,6 +22,7 @@ class Developer:
         # 안전장치(GDD v2.10): 시작·마지막 처치 뒤 게임 시간. BOSS_FORCE_TIME이 지나면 경고 뒤 강제 등장
         self.since_last = 0.0
         self.warn_timer = 0.0   # > 0이면 경고 문구 표시 중
+        self.cooldown = 0.0     # 재정비(GDD v2.13): > 0이면 LOAD 판정으로는 등장하지 않음. 처치 때 120초
 
     @property
     def spawning_allowed(self):
@@ -37,11 +38,20 @@ class Developer:
         self.intro_timer = config.BOSS_INTRO_TIME
         scene.load.start_boss()
 
+    @property
+    def load_trigger_allowed(self):
+        """LOAD 100% 판정으로 등장할 수 있는지. 처치 뒤 재정비 중에는 아니다(안전장치·F6는 별도)."""
+        return self.cooldown <= 0
+
     def tick_force(self, dt, scene):
-        """PlayScene.step에서만 부른다(벤치마크는 부르지 않음). 평소 상태의 게임 시간을 재다가
+        """PlayScene.step에서만 부른다(벤치마크는 부르지 않음). 재정비 시간을 줄이고, 평소 상태의 게임 시간을 재다가
         BOSS_FORCE_TIME이 지나면 경고 BOSS_FORCE_WARN_TIME초 뒤 begin(). 최종보스 시각 이후로는 걸지 않는다."""
         if self.state != IDLE:
             return
+        if self.cooldown > 0:
+            self.cooldown -= dt
+            if self.cooldown < 1e-9:
+                self.cooldown = 0.0
         if self.warn_timer > 0:
             self.warn_timer -= dt
             if self.warn_timer <= 1e-9:
@@ -151,6 +161,7 @@ class Developer:
         self.boss = None
         self.state = IDLE
         self.since_last = 0.0
+        self.cooldown = config.BOSS_COOLDOWN_TIME
         scene.enemies.clear()
         scene.projectiles.clear()
         scene.boss_bullets.clear()

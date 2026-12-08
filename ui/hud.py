@@ -24,7 +24,7 @@ def draw_hud(screen, scene):
     _draw_hp_bar(screen, scene.player)
     _draw_owned(screen, scene)
     _draw_time(screen, scene.elapsed)
-    _draw_load(screen, scene.load)
+    _draw_load(screen, scene.load, scene.developer.cooldown)
     if scene.boss is not None:
         _draw_boss_bar(screen, scene.boss)
     if scene.developer.warn_timer > 0:
@@ -92,8 +92,8 @@ def _draw_time(screen, elapsed):
     screen.blit(surf, surf.get_rect(midtop=(screen.get_width() // 2, 24)))
 
 
-def _draw_load(screen, load):
-    """오른쪽 위: LOAD 게이지(상태 색)와 개발자 상태 글자."""
+def _draw_load(screen, load, cooldown=0.0):
+    """오른쪽 위: LOAD 게이지(상태 색)와 개발자 상태 글자. 재정비 중이면 상태 왼쪽에 "재정비 중 N초"."""
     w, h = LOAD_BAR_SIZE
     x = screen.get_width() - w - 16
     y = LOAD_BAR_TOP
@@ -106,7 +106,12 @@ def _draw_load(screen, load):
     text = font(22).render(f"LOAD {load.display_value:3.0f}%", True, config.COLOR_TEXT)
     screen.blit(text, text.get_rect(topright=(x - 8, y)))
     state = kfont(17, bold=True).render(f"개발자: {label}", True, color)
-    screen.blit(state, state.get_rect(topright=(x + w, y + h + 4)))
+    rect = state.get_rect(topright=(x + w, y + h + 4))
+    screen.blit(state, rect)
+    if cooldown > 0:
+        rest = kfont(17, bold=True).render(
+            f"{config.BOSS_COOLDOWN_TEXT} {math.ceil(cooldown - 1e-9)}초 ·", True, config.COLOR_TEXT_DIM)
+        screen.blit(rest, rest.get_rect(topright=(rect.left - 6, rect.top)))
 
 
 def _draw_force_warning(screen, remaining):
