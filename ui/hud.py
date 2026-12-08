@@ -1,4 +1,6 @@
 """HUD: 상단 경험치 바와 레벨, HP 바, 보유 스킬·패시브(글자), 경과 시간, LOAD 게이지."""
+import math
+
 import pygame
 
 import config
@@ -25,6 +27,8 @@ def draw_hud(screen, scene):
     _draw_load(screen, scene.load)
     if scene.boss is not None:
         _draw_boss_bar(screen, scene.boss)
+    if scene.developer.warn_timer > 0:
+        _draw_force_warning(screen, scene.developer.warn_timer)
     _draw_consumable(screen, scene.consumable)
 
 
@@ -103,6 +107,19 @@ def _draw_load(screen, load):
     screen.blit(text, text.get_rect(topright=(x - 8, y)))
     state = kfont(17, bold=True).render(f"개발자: {label}", True, color)
     screen.blit(state, state.get_rect(topright=(x + w, y + h + 4)))
+
+
+def _draw_force_warning(screen, remaining):
+    """중간보스 강제 등장 전 경고(GDD v2.10): 화면 위쪽 빨강 띠와 문구. 0.25초마다 밝기가 바뀐다."""
+    w = screen.get_width()
+    y, h = 118, 44
+    band = pygame.Surface((w, h), pygame.SRCALPHA)
+    strong = int(remaining / 0.25) % 2 == 0
+    band.fill((*config.COLOR_BOSS_BORDER, 170 if strong else 110))
+    screen.blit(band, (0, y))
+    text = kfont(24, bold=True).render(
+        f"{config.BOSS_FORCE_WARN_TEXT}  {max(1, math.ceil(remaining - 1e-9))}", True, config.COLOR_TEXT)
+    screen.blit(text, text.get_rect(center=(w // 2, y + h // 2)))
 
 
 def _draw_boss_bar(screen, boss):

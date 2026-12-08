@@ -19,6 +19,9 @@ class Developer:
         self.intro_timer = 0.0
         self.order = 0      # 지금까지 등장한 횟수
         self.boss = None
+        # 안전장치(GDD v2.10): 시작·마지막 처치 뒤 게임 시간. BOSS_FORCE_TIME이 지나면 경고 뒤 강제 등장
+        self.since_last = 0.0
+        self.warn_timer = 0.0   # > 0이면 경고 문구 표시 중
 
     @property
     def spawning_allowed(self):
@@ -29,9 +32,27 @@ class Developer:
         """보스 등장 판정 통과: 스폰을 멈추고 흔들림을 시작한다."""
         if self.state != IDLE:
             return
+        self.warn_timer = 0.0  # 경고 중 LOAD 판정이 먼저 통과해도 경고는 끝낸다
         self.state = INTRO
         self.intro_timer = config.BOSS_INTRO_TIME
         scene.load.start_boss()
+
+    def tick_force(self, dt, scene):
+        """PlayScene.step에서만 부른다(벤치마크는 부르지 않음). 평소 상태의 게임 시간을 재다가
+        BOSS_FORCE_TIME이 지나면 경고 BOSS_FORCE_WARN_TIME초 뒤 begin(). 최종보스 시각 이후로는 걸지 않는다."""
+        if self.state != IDLE:
+            return
+        if self.warn_timer > 0:
+            self.warn_timer -= dt
+            if self.warn_timer <= 1e-9:
+                self.warn_timer = 0.0
+                self.begin(scene)
+            return
+        self.since_last += dt
+        if self.since_last >= config.BOSS_FORCE_TIME - 1e-9:
+            # 경고 + 등장 연출이 끝나는 시각이 15:00을 넘으면 걸지 않는다(최종보스 우선, GDD)
+            if scene.elapsed + config.BOSS_FORCE_WARN_TIME + config.BOSS_INTRO_TIME < config.FINAL_BOSS_TIME:
+                self.warn_timer = config.BOSS_FORCE_WARN_TIME
 
     def shake_offset(self):
         """그림에만 더하는 화면 흔들림(px). 시간에 대한 사인이라 난수를 쓰지 않는다."""
@@ -129,6 +150,7 @@ class Developer:
         """화면의 일반 적·투사체·보스 탄 전부 제거(경험치 없음), LOAD_CAP ×1.5, 증강 창 3번, 스폰 재개."""
         self.boss = None
         self.state = IDLE
+        self.since_last = 0.0
         scene.enemies.clear()
         scene.projectiles.clear()
         scene.boss_bullets.clear()

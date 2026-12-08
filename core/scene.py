@@ -217,6 +217,7 @@ class PlayScene(Scene):
         self.load.update(count_objects(self))
         if self.load.boss_ready:
             self.developer.begin(self)
+        self.developer.tick_force(dt, self)  # 안전장치: 3분 동안 LOAD 판정이 없으면 경고 뒤 강제 등장
         self.camera.follow(player.x, player.y)
         self.elapsed += dt
         self.frame += 1
