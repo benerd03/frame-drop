@@ -1,0 +1,62 @@
+"""GDD v2.9 일반 플레이 도트 그림: 렌더러 전용, --bench(play_visuals False)는 원 그대로."""
+import pygame
+import pytest
+
+import config
+from core.scene import PlayScene
+from engine import load_engine
+from systems.load_monitor import count_objects
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _pg():
+    pygame.init()
+
+
+def _renderer(play):
+    screen = pygame.Surface((config.SCREEN_W, config.SCREEN_H))
+    r = load_engine("v1").Renderer(screen)
+    r.play_visuals = play
+    return r, screen
+
+
+def _player_center(scene):
+    ox, oy = scene.camera.offset
+    return int(scene.player.x + ox), int(scene.player.y + oy)
+
+
+def test_bench_player_is_circle():
+    scene = PlayScene(load_engine("v1"), 42)
+    r, screen = _renderer(False)
+    r.draw_world(scene)
+    assert screen.get_at(_player_center(scene))[:3] == config.COLOR_PLAYER
+
+
+def test_play_player_is_sprite_48px():
+    scene = PlayScene(load_engine("v1"), 42)
+    r, screen = _renderer(True)
+    r.draw_world(scene)
+    cx, cy = _player_center(scene)
+    assert screen.get_at((cx, cy))[:3] != config.COLOR_PLAYER
+    # 원(r12)보다 넓은 곳까지 그림이 있다: 48 px 도트의 헤드셋(P #5BD7E3)
+    colors = {tuple(screen.get_at((x, y))[:3]) for x in range(cx - 24, cx + 24) for y in range(cy - 24, cy + 24)}
+    assert (0x5B, 0xD7, 0xE3) in colors
+
+
+def _walk(scene, r, move, steps=6):
+    for _ in range(steps):
+        scene.step(config.SIM_DT, move)
+        r.draw_world(scene)
+
+
+def test_player_faces_left_when_moving_left_and_is_render_only():
+    a = PlayScene(load_engine("v1"), 42)
+    b = PlayScene(load_engine("v1"), 42)
+    ra, _ = _renderer(True)
+    rb, _ = _renderer(False)
+    _walk(a, ra, (-1, 0))
+    _walk(b, rb, (-1, 0))
+    assert ra._p_left is True
+    assert (a.player.x, a.player.y, count_objects(a)) == (b.player.x, b.player.y, count_objects(b))
+    _walk(a, ra, (1, 0))
+    assert ra._p_left is False

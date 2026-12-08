@@ -4,8 +4,9 @@ import math
 import pygame
 
 import config
-from assets.sprites import DEV, PALETTE
+from assets.sprites import BLINK, DEV, IDLE, PALETTE, WALK1, WALK2
 from entities.projectile import DRONE
+from ui.pixel_sprites import PixelAnim, blit_center
 
 
 def sprite_surface(rows, palette, scale):
@@ -30,6 +31,12 @@ class Renderer:
         self.play_visuals = True
         self._prev_hp = {}   # uid → 지난 그리기 때 HP
         self._hit_at = {}    # uid → 마지막으로 HP가 줄어든 게임 시각(scene.elapsed)
+        # 도트 그림(GDD v2.9, 일반 플레이 전용). 시작할 때 배율 3으로 한 번만 만든다.
+        self.player_anim = PixelAnim([IDLE, BLINK, WALK1, WALK2], PALETTE)
+        # 플레이어 걷기·방향은 렌더러가 위치 변화로 판단한다(Player는 바꾸지 않음)
+        self._p_pos = None
+        self._p_moved_at = -1.0
+        self._p_left = False
 
     def draw_world(self, scene):
         cam = scene.camera
@@ -47,7 +54,10 @@ class Renderer:
             self._draw_enemies(scene.enemies, ox, oy)
         if scene.boss is not None:
             self._draw_boss(scene.boss, ox, oy)
-        self._draw_player(scene.player, ox, oy)
+        if play:
+            self._draw_player_sprite(scene.player, ox, oy, scene.elapsed)
+        else:
+            self._draw_player(scene.player, ox, oy)
         if play:
             self._draw_ally_projectiles(scene.projectiles, ox, oy)
         else:
@@ -198,3 +208,23 @@ class Renderer:
         blink = player.invuln > 0 and int(player.invuln * 20) % 2 == 0
         color = config.COLOR_PLAYER_HURT if blink else player.color
         pygame.draw.circle(self.screen, color, (player.x + ox, player.y + oy), player.radius)
+
+    def _draw_player_sprite(self, player, ox, oy, now):
+        """일반 플레이: 게이머 도트(48 px). 대기 중 2초마다 깜빡임 0.15초, 이동 중 WALK1/WALK2 0.2초,
+        왼쪽으로 움직이면 좌우 반전(ART.md "캐릭터 도트"). 무적 깜빡임 프레임은 흰색 판. 충돌 r12 그대로."""
+        pos = (player.x, player.y)
+        if self._p_pos is not None and pos != self._p_pos:
+            dx = player.x - self._p_pos[0]
+            if dx != 0:
+                self._p_left = dx < 0
+            self._p_moved_at = now
+        self._p_pos = pos
+        if now - self._p_moved_at <= config.PLAYER_MOVING_HOLD:
+            frame = 2 + int(now / config.PLAYER_WALK_FRAME) % 2
+        elif now % config.PLAYER_BLINK_EVERY >= config.PLAYER_BLINK_EVERY - config.PLAYER_BLINK_TIME:
+            frame = 1
+        else:
+            frame = 0
+        hurt = player.invuln > 0 and int(player.invuln * 20) % 2 == 0
+        surf = self.player_anim.get(frame, flip=self._p_left, white=hurt)
+        blit_center(self.screen, surf, player.x + ox, player.y + oy)

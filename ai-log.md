@@ -359,3 +359,11 @@
 - 결과: 테스트 88개 통과. 이 단계는 화면 변화 없음(기반만). scratchpad 스크립트로 일반 플레이 30초(시드 42 --dev, 해킹 Lv3 추가, 원 그리며 이동, 1,800스텝) 실행 확인, 사진 docs/screenshots/20261208-design-0-before.png(작업 전)·20261208-design-1-base.png. --bench 그림 확인: BenchScene 시드 42 100·500마리 draw_world 픽셀 해시가 작업 전과 같음. 바뀐 파일 ui/pixel_sprites.py, config.py, tests/test_pixel_sprites.py, docs/GDD.md, docs/ART.md, ai-log.md
 - 막힌 점/실패: 없음
 - 내 판단: (작성 필요)
+
+## 2026-12-08 11:48 · 디자인 반영 2단계: 플레이어 게이머 도트
+- 단계: 구현
+- 요청(프롬프트 요약): "플레이어를 게이머 도트로(assets/sprites.py의 IDLE·BLINK·WALK1·WALK2, ART.md의 깜빡임·걷기 규칙, 왼쪽 이동 시 반전). 충돌 r12 그대로."
+- 한 일: 렌더러에 player_anim(PixelAnim 4프레임, 48 px) 캐시. 일반 플레이만 도트로 그리고 --bench는 원 그대로. 걷기·방향은 렌더러가 게임 시각 기준 위치 변화로 판단(Player 클래스는 그대로): 이동 중 WALK1/WALK2 0.2초, 대기 중 2초마다 BLINK 0.15초, 왼쪽 이동 때 좌우 반전, 무적 깜빡임 프레임은 흰색 판. config에 그림 전용 시간 상수 4개. tests/test_sprites.py(도트 데이터 검사 2개), tests/test_play_sprites.py(3개: bench 원 유지, 48 px 도트, 반전·렌더러 전용)
+- 결과: 테스트 93개 통과. 일반 플레이 30초 실행 확인, 사진 docs/screenshots/20261208-design-2-player.png. --bench 그림 픽셀 해시 작업 전과 같음. 바뀐 파일 engine/render_pygame.py, config.py, tests 2개, ai-log.md
+- 막힌 점/실패: 없음. 플레이어 흰 테두리·빛 번짐(ART.md 규칙 2)은 이번 범위 밖이라 넣지 않음
+- 내 판단: (작성 필요)

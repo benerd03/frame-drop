@@ -186,6 +186,10 @@ BOSS_LEVELUPS = 3                # 처치 보상: 증강 선택 창 3번
 BOSS_SPRITE_SCALE = 3            # 20×20 도트 → 60 px
 BOSS_BOB = 2                     # 위아래 흔들림(px)
 PIXEL_SCALE = 3                  # 도트 1칸 = 3 px (ART.md 픽셀 표현 규칙, 일반 플레이 그림 전용)
+PLAYER_WALK_FRAME = 0.2          # 걷기 WALK1/WALK2 번갈아(초)
+PLAYER_BLINK_EVERY = 2.0         # 대기 중 깜빡임 주기(초)
+PLAYER_BLINK_TIME = 0.15         # 깜빡임 길이(초)
+PLAYER_MOVING_HOLD = 0.05        # 마지막 이동 뒤 이 시간까지 걷는 그림(그리기가 스텝보다 잦을 때 끊김 방지)
 COLOR_BOSS_BORDER = (255, 59, 92)
 COLOR_BOSS_BULLET = (255, 110, 70)
 
