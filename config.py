@@ -46,8 +46,11 @@ SLIME_CONTACT_DAMAGE = 5
 
 # ── 스폰 ─────────────────────────────────────────────
 SPAWN_RATE_START = 2.0       # 초당 마리
-SPAWN_RATE_STEP = 1.0        # 증가량(초당 마리)
+SPAWN_RATE_STEP = 1.0        # 첫 증가량(초당 마리)
+SPAWN_RATE_ACCEL = 0.3       # 증가량이 주기마다 이만큼 커진다: k번째 주기 뒤 2 + k + 0.3·k(k−1)/2
 SPAWN_RATE_INTERVAL = 30.0   # 증가 주기(초)
+ENEMY_HP_MULT = 1.5          # 새로 생기는 일반 적 HP × 1.5^(경과 시간 // 300초)
+ENEMY_HP_INTERVAL = 300.0
 SPAWN_MARGIN_MIN = 50        # 화면 가장자리 바깥 띠(px)
 SPAWN_MARGIN_MAX = 100
 RELOCATE_DISTANCE = 1500.0   # 이 거리 이상 멀어지면 점대칭 위치로 재배치
@@ -55,22 +58,22 @@ RELOCATE_DISTANCE = 1500.0   # 이 거리 이상 멀어지면 점대칭 위치�
 # ── 스킬: 패킷 샷 ────────────────────────────────────
 # 레벨별 (발 수, 피해, pierce=명중 가능한 적 수, 쿨타임). 관통 1회 = pierce 2
 PACKET_LEVELS = {
-    1: (1, 10, 1, 1.0),
-    2: (2, 10, 1, 1.0),
-    3: (2, 15, 1, 1.0),
-    4: (2, 15, 2, 1.0),
-    5: (3, 15, 2, 0.7),
+    1: (1, 10, 1, 0.5),   # 초당 피해 20 (v2.7 전: 10)
+    2: (2, 10, 1, 0.5),   # 40
+    3: (2, 15, 1, 0.6),   # 50
+    4: (2, 15, 2, 0.6),   # 50, 관통
+    5: (3, 15, 2, 0.7),   # 64.3, 관통 — 벤치마크가 Lv5 고정이라 바꾸지 않는다
 }
 PACKET_SPEED = 500.0
 
 # ── 스킬: 공격 드론 ──────────────────────────────────
 # 레벨별 (드론 수, 사격 간격, 피해)
 DRONE_LEVELS = {
-    1: (1, 0.8, 8),
-    2: (2, 0.8, 8),
-    3: (2, 0.5, 8),
-    4: (3, 0.5, 8),
-    5: (3, 0.5, 14),
+    1: (1, 0.4, 8),    # 초당 피해 20 (v2.7 전: 10)
+    2: (2, 0.45, 8),   # 35.6
+    3: (2, 0.45, 11),  # 48.9
+    4: (3, 0.5, 11),   # 66
+    5: (3, 0.5, 14),   # 84 — 벤치마크가 Lv5 고정이라 바꾸지 않는다
 }
 # ── 스킬: 해킹 ───────────────────────────────────────
 # 레벨별 (반경, 감속률, 초당 피해). 범위 판정은 적 중심이 반경 안에 있는지로 한다
@@ -99,13 +102,22 @@ COLOR_SHIELD = (110, 200, 255)
 FIREWALL_RIPPLE_TIME = 0.3   # 막는 순간 파문(초)
 FIREWALL_RIPPLE_RADIUS = 60  # 파문이 퍼지는 최대 반경(px)
 HIT_FLASH_TIME = 0.2         # 명중 섬광(초)
+HIT_WHITE_TIME = 0.08        # 피격된 적을 흰색으로 그리는 시간(초, ART.md 규칙 7). --bench에서는 끔
+COLOR_HIT_WHITE = (255, 255, 255)
 COLOR_FLASH = (255, 246, 176)  # #FFF6B0 전격·피격 섬광
 SCREENSHOT_DIR = "screenshots"
 
 DRONE_ORBIT_RADIUS = 60.0
 DRONE_ORBIT_SPEED = 1.0      # 초당 바퀴 수
 DRONE_RADIUS = 6
-COLOR_DRONE = (120, 255, 200)
+COLOR_DRONE = (120, 255, 200)    # 벤치마크 그림(원) 그대로
+# 일반 플레이 드론 그림 (GDD v2.7, ART.md 팔레트). 렌더러에서만 그리고 EffectPool·LOAD에는 넣지 않는다
+COLOR_ALLY_SKILL = (91, 215, 227)   # #5BD7E3 아군 스킬: 드론 몸체, 패킷 샷 탄
+COLOR_DRONE_SHOT = (191, 248, 255)  # #BFF8FF 드론 탄·탄 궤적선 (패킷 샷 탄과 구분)
+DRONE_TRI_SIZE = 9                  # 삼각형 꼭짓점까지 거리(px)
+DRONE_MUZZLE_TIME = 0.06            # 총구 섬광(초), #FFF6B0
+DRONE_TRACER_TIME = 0.08            # 드론 → 명중 위치 궤적선(초)
+DRONE_BULLET_LEN = 10               # 드론 탄을 진행 방향 짧은 선으로 그린 길이(px)
 PACKET_LIFETIME = 1.5
 PACKET_RANGE = PACKET_SPEED * PACKET_LIFETIME   # 750 px
 PROJECTILE_RADIUS = 4

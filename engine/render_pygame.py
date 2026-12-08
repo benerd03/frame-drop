@@ -5,6 +5,7 @@ import pygame
 
 import config
 from assets.sprites import DEV, PALETTE
+from entities.projectile import DRONE
 
 
 def sprite_surface(rows, palette, scale):
@@ -22,6 +23,13 @@ class Renderer:
     def __init__(self, screen):
         self.screen = screen
         self.boss_sprite = sprite_surface(DEV, PALETTE, config.BOSS_SPRITE_SCALE)
+        # 일반 플레이용 그림(GDD v2.7). 벤치마크는 False로 두어 v1 측정 때 그림 그대로 그린다.
+        # - 피격 흰색(ART.md 규칙 7): EnemyPool은 바꾸지 않고 렌더러가 uid별 HP를 지난 그리기와 비교해
+        #   "최근 피격 uid → 게임 시각"을 기록한다.
+        # - 드론: 청록 삼각형, 총구 섬광, 탄 궤적선, 패킷 샷과 구분되는 드론 탄.
+        self.play_visuals = True
+        self._prev_hp = {}   # uid → 지난 그리기 때 HP
+        self._hit_at = {}    # uid → 마지막으로 HP가 줄어든 게임 시각(scene.elapsed)
 
     def draw_world(self, scene):
         cam = scene.camera
@@ -31,13 +39,24 @@ class Renderer:
         oy += sy
         self._draw_grid(ox, oy)
         self._draw_pickups(scene.pickups, ox, oy)
-        self._draw_enemies(scene.enemies, ox, oy)
+        play = self.play_visuals
+        if play:
+            self._track_hits(scene.enemies, scene.elapsed)
+            self._draw_enemies_hit_white(scene.enemies, ox, oy, scene.elapsed)
+        else:
+            self._draw_enemies(scene.enemies, ox, oy)
         if scene.boss is not None:
             self._draw_boss(scene.boss, ox, oy)
         self._draw_player(scene.player, ox, oy)
-        self._draw_projectiles(scene.projectiles, ox, oy)
+        if play:
+            self._draw_ally_projectiles(scene.projectiles, ox, oy)
+        else:
+            self._draw_projectiles(scene.projectiles, ox, oy)
         self._draw_projectiles(scene.boss_bullets, ox, oy)
-        self._draw_skill_shapes(scene, ox, oy)
+        if play:
+            self._draw_skill_shapes_play(scene, ox, oy)
+        else:
+            self._draw_skill_shapes(scene, ox, oy)
         scene.effects.draw(self.screen, ox, oy)
 
     def _draw_boss(self, boss, ox, oy):
@@ -55,6 +74,60 @@ class Renderer:
         for skill in scene.skills:
             for x, y, r, color, width in skill.shapes(scene):
                 circle(screen, color, (x + ox, y + oy), r, width)
+
+    def _draw_skill_shapes_play(self, scene, ox, oy):
+        """일반 플레이: 드론은 삼각형·총구 섬광·궤적선으로, 나머지 스킬은 원 그대로."""
+        circle = pygame.draw.circle
+        screen = self.screen
+        for skill in scene.skills:
+            if skill.key == "drone":
+                self._draw_drones(skill, scene, ox, oy)
+                continue
+            for x, y, r, color, width in skill.shapes(scene):
+                circle(screen, color, (x + ox, y + oy), r, width)
+
+    def _draw_drones(self, drone, scene, ox, oy):
+        screen = self.screen
+        now = scene.elapsed
+        p = scene.player
+        s = config.DRONE_TRI_SIZE
+        for k, (x, y) in enumerate(drone.positions(p.x, p.y)):
+            sx, sy = x + ox, y + oy
+            a = drone.facing(k)
+            ca, sa = math.cos(a), math.sin(a)
+            shot = drone.last_shots[k] if k < len(drone.last_shots) else None
+            age = now - shot[0] if shot is not None else None
+            if age is not None and age < config.DRONE_TRACER_TIME:
+                _, _, hx, hy = shot
+                pygame.draw.line(screen, config.COLOR_DRONE_SHOT,
+                                 (sx + ca * s, sy + sa * s), (hx + ox, hy + oy), 1)
+            # 앞을 향한 삼각형: 꼭짓점 1개(앞) + 뒤쪽 2개
+            back = s * 0.7
+            pts = [(sx + ca * s, sy + sa * s),
+                   (sx - ca * back - sa * back, sy - sa * back + ca * back),
+                   (sx - ca * back + sa * back, sy - sa * back - ca * back)]
+            pygame.draw.polygon(screen, config.COLOR_ALLY_SKILL, pts)
+            if age is not None and age < config.DRONE_MUZZLE_TIME:
+                pygame.draw.circle(screen, config.COLOR_FLASH,
+                                   (sx + ca * (s + 4), sy + sa * (s + 4)), 4)
+
+    def _draw_ally_projectiles(self, pool, ox, oy):
+        """일반 플레이: 패킷 샷 탄은 청록 원 + 흰 중심(ART.md), 드론 탄은 진행 방향 짧은 선(#BFF8FF)."""
+        circle = pygame.draw.circle
+        line = pygame.draw.line
+        screen = self.screen
+        cyan = config.COLOR_ALLY_SKILL
+        shot = config.COLOR_DRONE_SHOT
+        half = config.DRONE_BULLET_LEN / 2
+        for x, y, vx, vy, r, k in zip(pool.x, pool.y, pool.vx, pool.vy, pool.radius, pool.kind):
+            sx, sy = x + ox, y + oy
+            if k == DRONE:
+                v = math.hypot(vx, vy) or 1.0
+                dx, dy = vx / v * half, vy / v * half
+                line(screen, shot, (sx - dx, sy - dy), (sx + dx, sy + dy), 2)
+            else:
+                circle(screen, cyan, (sx, sy), r)
+                circle(screen, (255, 255, 255), (sx, sy), max(1, r // 2))
 
     def _draw_projectiles(self, pool, ox, oy):
         circle = pygame.draw.circle
@@ -80,6 +153,33 @@ class Renderer:
         colors = [t.color for t in pool.types]
         for x, y, r, k in zip(pool.x, pool.y, pool.radius, pool.kind):
             circle(screen, colors[k], (x + ox, y + oy), r)
+
+    def _track_hits(self, pool, now):
+        """지난 그리기보다 HP가 줄어든 적의 uid에 지금 시각을 기록한다. 사라진 적은 지운다."""
+        prev = self._prev_hp
+        hit_at = self._hit_at
+        cur = dict(zip(pool.uid, pool.hp))
+        for u, h in cur.items():
+            old = prev.get(u)
+            if old is not None and h < old:
+                hit_at[u] = now
+        self._prev_hp = cur
+        limit = now - config.HIT_WHITE_TIME
+        for u in [u for u, t in hit_at.items() if u not in cur or t < limit]:
+            del hit_at[u]
+
+    def _draw_enemies_hit_white(self, pool, ox, oy, now):
+        """_draw_enemies와 같고, 피격 뒤 0.08초 안의 적만 흰색으로."""
+        circle = pygame.draw.circle
+        screen = self.screen
+        colors = [t.color for t in pool.types]
+        hit_at = self._hit_at
+        white = config.COLOR_HIT_WHITE
+        limit = now - config.HIT_WHITE_TIME
+        for x, y, r, k, u in zip(pool.x, pool.y, pool.radius, pool.kind, pool.uid):
+            t = hit_at.get(u)
+            color = white if t is not None and t > limit else colors[k]
+            circle(screen, color, (x + ox, y + oy), r)
 
     def _draw_grid(self, ox, oy):
         screen = self.screen

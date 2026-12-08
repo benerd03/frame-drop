@@ -17,7 +17,7 @@ def nearest_targets(scene, x, y, count, max_range):
 
 
 def fire_at_nearest(scene, x, y, count, max_range, kind, speed, damage, pierce):
-    """(x, y)에서 max_range 안의 가까운 적 count마리에게 1발씩 쏜다. 쏜 발 수를 돌려준다.
+    """(x, y)에서 max_range 안의 가까운 적 count마리에게 1발씩 쏜다. 노린 위치 목록을 돌려준다(빈 목록 = 안 쏨).
 
     사거리 안의 적이 count보다 적으면 있는 적에게만 쏜다. 중간보스도 적으로 노린다.
     """
@@ -32,7 +32,7 @@ def fire_at_nearest(scene, x, y, count, max_range, kind, speed, damage, pierce):
         else:
             dx, dy = 1.0, 0.0
         scene.projectiles.spawn(kind, x, y, dx * speed, dy * speed, damage, pierce)
-    return len(targets)
+    return targets
 
 
 class Skill:

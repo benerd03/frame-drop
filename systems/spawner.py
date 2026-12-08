@@ -1,6 +1,9 @@
-"""일반 적 스폰: 시작 초당 2마리, 30초마다 +1. 화면 밖 50~100 px 띠에서 생성."""
+"""일반 적 스폰: 시작 초당 2마리, 30초마다 늘고 그 증가량도 30초마다 +0.3. 화면 밖 50~100 px 띠에서 생성.
+
+5분마다 새로 생기는 적의 HP ×1.5 (이미 나와 있는 적과 보스에는 적용하지 않음).
+"""
 import config
-from entities.enemies import SLIME
+from entities.enemies import ENEMY_TYPES, SLIME
 
 
 class Spawner:
@@ -10,15 +13,23 @@ class Spawner:
 
     @staticmethod
     def rate(elapsed):
-        steps = int(elapsed // config.SPAWN_RATE_INTERVAL)
-        return config.SPAWN_RATE_START + config.SPAWN_RATE_STEP * steps
+        """초당 스폰 수. k = 지난 30초 주기 수, 2 + k + 0.3·k(k−1)/2 (1:00 4.3, 3:00 12.5, 5:00 25.5, 8:00 54)."""
+        k = int(elapsed // config.SPAWN_RATE_INTERVAL)
+        return (config.SPAWN_RATE_START + config.SPAWN_RATE_STEP * k
+                + config.SPAWN_RATE_ACCEL * k * (k - 1) / 2)
+
+    @staticmethod
+    def hp_mult(elapsed):
+        """새로 생기는 일반 적의 HP 배율: 5분마다 ×1.5."""
+        return config.ENEMY_HP_MULT ** int(elapsed // config.ENEMY_HP_INTERVAL)
 
     def update(self, dt, elapsed, pool, px, py):
         self.acc += self.rate(elapsed) * dt
+        hp = ENEMY_TYPES[SLIME].hp * self.hp_mult(elapsed)
         while self.acc >= 1.0:
             self.acc -= 1.0
             x, y = self.spawn_position(px, py)
-            pool.spawn(SLIME, x, y)
+            pool.spawn(SLIME, x, y, hp)
 
     def spawn_position(self, cx, cy):
         """화면(중심 cx, cy) 가장자리 바깥 MIN~MAX px 띠 안의 무작위 위치."""

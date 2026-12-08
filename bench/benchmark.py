@@ -141,6 +141,7 @@ def run_benchmark(version="v1", seed=config.BENCH_SEED, stages=config.BENCH_STAG
     screen = pygame.display.set_mode((config.SCREEN_W, config.SCREEN_H))
     engine = load_engine(version)
     renderer = engine.Renderer(screen)
+    renderer.play_visuals = False  # 피격 흰색·드론 그림은 벤치마크에서 끈다(GDD v2.7, v1 측정 때 그림 유지)
     scene = BenchScene(engine, seed)
     stats = FrameStats()
     path = result_path(version)

@@ -26,11 +26,12 @@ class EnemyPool:
     def count(self):
         return len(self.x)
 
-    def spawn(self, kind, x, y):
+    def spawn(self, kind, x, y, hp=None):
+        """hp를 주지 않으면 종류의 기본 HP. (5분마다 HP ×1.5는 Spawner가 hp로 넘긴다)"""
         t = self.types[kind]
         self.x.append(x)
         self.y.append(y)
-        self.hp.append(t.hp)
+        self.hp.append(t.hp if hp is None else hp)
         self.kind.append(kind)
         self.radius.append(t.radius)
         self.uid.append(self._next_uid)
