@@ -1,4 +1,6 @@
 """GDD v2.9 일반 플레이 도트 그림: 렌더러 전용, --bench(play_visuals False)는 원 그대로."""
+import math
+
 import pygame
 import pytest
 
@@ -146,3 +148,39 @@ def test_pickup_diamond_in_play_circle_in_bench_and_xp_rule_kept():
     # 판정 반경은 그대로
     from entities.pickup import DataFragment
     assert DataFragment.radius == config.PICKUP_RADIUS == 5
+
+
+def _hack_scene():
+    from skills.hack import Hack
+    scene = PlayScene(load_engine("v1"), 42)
+    scene.skills = [Hack(3)]
+    scene.skills[0].update(config.SIM_DT, scene)
+    return scene
+
+
+def test_hack_zone_purple_fill_and_dashes_rotate_in_play_only():
+    radius = int(config.HACK_LEVELS[3][0])
+    scene = _hack_scene()
+    rb, sb = _renderer(False)
+    rb.draw_world(scene)
+    cx, cy = _player_center(scene)
+    ring = [(int(cx + radius * math.cos(a / 90 * math.tau)), int(cy + radius * math.sin(a / 90 * math.tau)))
+            for a in range(90)]
+    # bench: 기존 초록 원 선
+    assert any(tuple(sb.get_at(p)[:3]) == config.COLOR_HACK for p in ring)
+
+    rp, sp = _renderer(True)
+    rp.draw_world(scene)
+    purple = config.COLOR_HACK_ZONE
+    inside = tuple(sp.get_at((cx + radius // 2, cy + radius // 2))[:3])
+    assert inside != tuple(config.COLOR_BG) and inside[2] > inside[1]  # 반투명 보라가 바탕에 섞임
+
+    def dash_cells(surface):
+        return {(x, y) for x in range(cx - radius - 6, cx + radius + 6)
+                for y in range(cy - radius - 6, cy + radius + 6)
+                if tuple(surface.get_at((x, y))[:3]) == purple}
+    first = dash_cells(sp)
+    assert first
+    scene.elapsed += 1.0
+    rp.draw_world(scene)
+    assert dash_cells(sp) != first  # 시간이 지나면 점선이 돈다

@@ -38,6 +38,7 @@ class Renderer:
         self.player_anim = PixelAnim([IDLE, BLINK, WALK1, WALK2], PALETTE)
         self.enemy_anims = {SLIME: PixelAnim(SLIME_ANIM, ENEMY_PALETTE)}  # handoff-01, 36 px
         self.fragment_anim = PixelAnim(FRAGMENT_ANIM, PICKUP_PALETTE)  # 데이터 조각 마름모 + 반짝임
+        self._hack_fill = {}  # 반경 → 해킹 범위 반투명 채움 Surface (레벨이 바뀔 때만 새로 만든다)
         # 플레이어 걷기·방향은 렌더러가 위치 변화로 판단한다(Player는 바꾸지 않음)
         self._p_pos = None
         self._p_moved_at = -1.0
@@ -52,6 +53,9 @@ class Renderer:
         self._draw_grid(ox, oy)
         play = self.play_visuals
         if play:
+            for skill in scene.skills:  # 해킹 범위는 바닥에 놓인 표시라 개체보다 먼저 그린다
+                if skill.key == "hack":
+                    self._draw_hack_zone(skill.stats[0], scene.player, ox, oy, scene.elapsed)
             self._draw_pickups_sprite(scene.pickups, ox, oy, scene.elapsed)
         else:
             self._draw_pickups(scene.pickups, ox, oy)
@@ -101,6 +105,8 @@ class Renderer:
             if skill.key == "drone":
                 self._draw_drones(skill, scene, ox, oy)
                 continue
+            if skill.key == "hack":
+                continue  # draw_world에서 바닥 표시로 먼저 그림
             for x, y, r, color, width in skill.shapes(scene):
                 circle(screen, color, (x + ox, y + oy), r, width)
 
@@ -273,4 +279,46 @@ class Renderer:
                 phase = ((int(x) * 7 + int(y) * 13) % 16) / 16 * every
                 surf = sparkle if (now + phase) % every >= on else normal
                 blit(surf, (int(round((sx - half) / step)) * step, int(round((sy - half) / step)) * step))
+
+    def _hack_fill_surface(self, radius):
+        """반경 radius의 반투명 보라 원. 1/3 크기로 그린 뒤 transform.scale로 3배(가장자리가 3px 계단)."""
+        surf = self._hack_fill.get(radius)
+        if surf is None:
+            step = config.PIXEL_SCALE
+            n = int(round(radius / step))
+            small = pygame.Surface((2 * n + 1, 2 * n + 1), pygame.SRCALPHA)
+            pygame.draw.circle(small, (*config.COLOR_HACK_ZONE, config.HACK_ZONE_FILL_ALPHA), (n, n), n)
+            surf = pygame.transform.scale(small, ((2 * n + 1) * step, (2 * n + 1) * step))
+            self._hack_fill[radius] = surf
+        return surf
+
+    def _draw_hack_zone(self, radius, player, ox, oy, now):
+        """일반 플레이: 해킹 범위 = #9B7BFF 반투명 채움 + 천천히 도는 점선 테두리(3px 사각 칸, ART.md).
+        범위 판정(반경)은 그대로. 0·1 글자와 보라 물들이기는 M6."""
+        step = config.PIXEL_SCALE
+        cx = player.x + ox
+        cy = player.y + oy
+        fill = self._hack_fill_surface(radius)
+        half = fill.get_width() / 2
+        left = int(round((cx - half) / step)) * step
+        top = int(round((cy - half) / step)) * step
+        self.screen.blit(fill, (left, top))
+        # 점선: 둘레를 3px 칸으로 나눠, 칸 묶음을 하나 걸러 칠한다. 게임 시각으로 돌아 일시정지 중엔 멈춘다.
+        mid_x = left + half
+        mid_y = top + half
+        samples = max(1, int(math.tau * radius / step)) * 2  # 칸 크기의 절반 간격으로 짚어 대각선에서도 끊기지 않게
+        dashes = config.HACK_ZONE_DASHES
+        rot = now * config.HACK_ZONE_TURN * math.tau
+        cells = set()
+        for i in range(samples):
+            if (i * dashes * 2 // samples) % 2:
+                continue
+            a = rot + i / samples * math.tau
+            # 채움과 같은 3px 격자 칸(left, top 기준)에 맞춘다
+            cells.add((left + math.floor((mid_x + math.cos(a) * radius - left) / step) * step,
+                       top + math.floor((mid_y + math.sin(a) * radius - top) / step) * step))
+        color = config.COLOR_HACK_ZONE
+        rect = self.screen.fill
+        for x, y in cells:
+            rect(color, (x, y, step, step))
 
