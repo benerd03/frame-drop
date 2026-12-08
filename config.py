@@ -185,6 +185,7 @@ BOSS_HACK_SLOW_FACTOR = 0.5      # 보스에게는 해킹 감속이 절반만
 BOSS_LEVELUPS = 3                # 처치 보상: 증강 선택 창 3번
 BOSS_SPRITE_SCALE = 3            # 20×20 도트 → 60 px
 BOSS_BOB = 2                     # 위아래 흔들림(px)
+PIXEL_SCALE = 3                  # 도트 1칸 = 3 px (ART.md 픽셀 표현 규칙, 일반 플레이 그림 전용)
 COLOR_BOSS_BORDER = (255, 59, 92)
 COLOR_BOSS_BULLET = (255, 110, 70)
 

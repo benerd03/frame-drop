@@ -351,3 +351,11 @@
 - 결과: 테스트 82개 통과(v2 결정성 포함). v1 = v2를 몰린 적 밀어내기 36가지·투사체 충돌 10가지·일반 플레이 30초·벤치마크 500마리 120스텝에서 비트 단위로 확인. 다시 찾기 경로는 800마리에서 25번 실행됨. 측정 안 함. 바뀐 파일 engine/collision_v2.py, engine/__init__.py, tests/test_v2_equivalence.py, docs/progress.md, ai-log.md
 - 막힌 점/실패: 처음에 다시 찾기 조건을 축마다(|dx|, |dy|)로 써서 대각선 이동 때 최대 √2배까지 놓칠 수 있었음. 테스트 전에 발견해 거리 조건으로 고침
 - 내 판단: (작성 필요)
+
+## 2026-12-08 11:46 · 디자인 반영 1단계: 도트 그리기 기반(GDD v2.9)
+- 단계: 구현
+- 요청(프롬프트 요약): "오늘 발표 전에 디자인을 화면에 반영하자. 속도 측정은 오늘 안 해." 6단계를 하나씩, 단계마다 pytest·일반 플레이 30초·F12 스크린샷 후 커밋, "--bench는 지금처럼 원으로", "collision과 게임 수치는 건드리지 마". 1단계: 시작할 때 프레임을 3배로 확대해 캐시(보통·좌우 반전·흰색 판)
+- 한 일: 작업 전 상태(handoff-01 미리보기 수정, handoff-02 파일 3개)를 먼저 커밋. M5·M6 그림 항목을 당겨 오는 것이라 GDD 변경 이력 v2.9와 ART.md 적용 일정에 먼저 적음. ui/pixel_sprites.py(PixelAnim: 프레임 × 반전 × 흰색 판 캐시, transform.scale만, 3px 반올림 snap·blit_center, 도트 데이터 검사 check_frames), config.PIXEL_SCALE = 3, tests/test_pixel_sprites.py 6개
+- 결과: 테스트 88개 통과. 이 단계는 화면 변화 없음(기반만). scratchpad 스크립트로 일반 플레이 30초(시드 42 --dev, 해킹 Lv3 추가, 원 그리며 이동, 1,800스텝) 실행 확인, 사진 docs/screenshots/20261208-design-0-before.png(작업 전)·20261208-design-1-base.png. --bench 그림 확인: BenchScene 시드 42 100·500마리 draw_world 픽셀 해시가 작업 전과 같음. 바뀐 파일 ui/pixel_sprites.py, config.py, tests/test_pixel_sprites.py, docs/GDD.md, docs/ART.md, ai-log.md
+- 막힌 점/실패: 없음
+- 내 판단: (작성 필요)
