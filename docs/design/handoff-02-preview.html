@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FRAME DROP handoff-02 미리보기</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 작업용 검수 시트, 차분하고 정확하게
+   IDEA: 데이터센터 야간 모니터 앞에서 보는 스프라이트 시트
+   PICTURE: 게임 배율 3의 바닥 타일 장면, 레이저를 쏘는 스캐너 봇
+   COLOUR/TYPE: 게임 바닥 #10131D 계열 고정, 글자 Noto Sans KR
+   LAYOUT: 장면 → 레이저 단계 → 적별 8배 프레임 → 웜 비교 */
+:root{color-scheme:dark;--bg:#0B0D14;--panel:#121624;--line:#232a3d;--ink:#E6E8EF;--dim:#9097A8;--acc:#5BE38A}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}.band+.band{border-top:1px solid var(--line)}
+h1{font-size:30px;line-height:1.1;margin:0 0 6px}h2{font-size:21px;margin:0}
+.dim{color:var(--dim)}.mono{font-family:"JetBrains Mono",monospace;font-size:13px}
+button,label.t{font:inherit;font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:40px;padding:0 14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+button:hover,label.t:hover{border-color:#3a4562}button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.on{border-color:var(--acc);color:var(--acc)}
+canvas{image-rendering:pixelated;display:block}
+.wrap{margin-top:14px;border:1px solid var(--line);border-radius:10px;overflow:auto;background:#10131D}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:13px}
+.ehead{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline;margin-bottom:14px}
+.strip{display:flex;gap:18px;overflow-x:auto;padding-bottom:6px;align-items:flex-start}
+.fr{flex:none}.fr .cap{font-size:13px;color:var(--dim);margin-top:6px}.fr.live .cap{color:var(--acc)}
+.anim{border:1px solid var(--line);border-radius:8px}
+.sub{font-size:14px;color:var(--dim);margin:16px 0 8px}
+.pal{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13px}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px;border:1px solid #ffffff22}
+table{border-collapse:collapse;font-size:14px;margin-top:12px}td,th{border-bottom:1px solid var(--line);padding:6px 12px 6px 0;text-align:left;vertical-align:top}th{color:var(--dim);font-weight:400}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<section class="band">
+ <div style="display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between">
+  <div><h1>레거시 코드 · 스캐너 봇 · 웜 비교</h1><div class="dim">handoff-02 · handoff-02-sprites_enemies.py · 게임 배율 3 (도트 1칸 = 3 px, 바닥 타일 48 px = 16칸)</div></div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px">
+   <button id="play" class="on">일시정지</button>
+   <button id="slow">느리게 ×0.25</button>
+   <label class="t"><input type="checkbox" id="hb" checked> 충돌 원</label>
+   <button id="hit">피격 흰색</button>
+  </div>
+ </div>
+ <div class="wrap"><canvas id="scene"></canvas></div>
+ <div class="legend dim">
+  <span>실제 크기 (화면 1 px = 게임 1 px)</span>
+  <span><b style="color:#5BE38A">●</b> 플레이어 원 r12 (반경 50 px 원을 돌며 이동)</span>
+  <span>실선 원 = GDD 반경 · 점선 원 = 제안 반경</span>
+  <span>스캐너 봇: 이동 3.15초 → 예고 0.6초 → 발사 0.25초 = 4초 주기</span>
+  <span>레이저 길이 600 px, 방향은 예고 시작 때 고정 (제안)</span>
+ </div>
+</section>
+
+<section class="band">
+ <h2>레이저 단계</h2>
+ <div class="sub">같은 레이저를 시간별로 멈춰 2배로 보여 준다 (도트 1칸 = 6 px, 길이는 170 px로 줄임). 왼쪽 끝이 스캐너 봇 눈. 장면에서 ‘느리게 ×0.25’로 움직임도 볼 수 있다.</div>
+ <div id="laserSteps" style="display:flex;flex-wrap:wrap;gap:14px;margin-top:6px"></div>
+ <table class="stack"><thead><tr><th>단계</th><th>시간</th><th>모양</th></tr></thead><tbody id="ltab"></tbody></table>
+</section>
+
+<div id="enemies"></div>
+
+<section class="band">
+ <h2>무한루프 웜: 기존(겹침) vs 마디 1칸 띄움</h2>
+ <div class="sub">게임 크기. 위는 기존 WORM_ANIM 16×10 (48×30 px), 아래는 WORM_GAP_ANIM 22×10 (66×30 px). 둘 다 충돌 r10.</div>
+ <div class="wrap"><canvas id="wormcmp"></canvas></div>
+ <div id="wormstrips"></div>
+</section>
+
+<section class="band dim" style="font-size:13px">8배 확대 칸은 도트 1칸 = 8 px, 가는 격자선이 칸 경계다. 장면의 적 이동은 보기 편하게 GDD 속도(레거시 35, 슬라임 70 px/초)의 35%로 돌리고 플레이어 60 px 앞에서 처음 자리로 돌아간다. 스캐너 봇은 300 px 유지 방식이 미정이라 제자리에 세워 두었다. 스캐너 봇의 레이저 길이·판정은 아직 GDD 미정이라 제안값으로 보여 준다. 피격 흰색 버튼은 잘 보이게 6배 길게(0.48초) 보여 준다.</section>
+
+<script>
+{
+const DATA={"palette":{"K":"#0B0D14","W":"#EDEFF5","O":"#FF8A3D","o":"#C4581F","Y":"#FFC07A","R":"#E8553A","r":"#A3311E","L":"#FF8E70","M":"#F2B13B","m":"#B47A1A","N":"#FFE39A","A":"#B35A22","a":"#7A3714","E":"#D9803A","C":"#3A1A0B","Q":"#FFB347","T":"#FFD447","t":"#B8921F","U":"#FFF0A0","X":"#FF3B5C","x":"#8E1E33","Z":"#FFD6DC"},"sprites":{"LEGACY_ANIM":[["..KKKKKKKKKKKKKK..",".KEEEEEEECEEEEEEK.","KEAAAAAAACAAAAAAaK","KEAAAAAACAAAAAAAaK","KEAKKAAACAAAAKKAaK","KEAAAKKAACAKKAAAaK","KEAAKWKAACAKWKAAaK","KEAAAKAAAACAKAAAaK","KEAAAAAAAACAAAAAaK","KEACCCAACCCCAAAAaK","KEAAAAAAAAAAAACAaK","KEACCACCCAAACCCAaK","KEAAAAAAAAAAAAACaK","KaaaaaaaaaaaaaaCaK",".KKKKKKKKKKKKKKKK.","...KaaaK..KaaaK...","...KaaaK..KKKKK...","...KKKKK.........."],["..KKKKKKKKKKKKKK..",".KEEEEEEECEEEEEEK.","KEAAAAAAACAAAAAAaK","KEAAAAAACAAAAAAAaK","KEAKKAAACAAAAKKAaK","KEAAAKKAAQAKKAAAaK","KEAAKWKAAQAKWKAAaK","KEAAAKAAAACAKAAAaK","KEAAAAAAAACAAAAAaK","KEACCCAACCCCAAAAaK","KEAAAAAAAAAAAACAaK","KEACCACCCAAACCCAaK","KEAAAAAAAAAAAAACaK","KaaaaaaaaaaaaaaCaK",".KKKKKKKKKKKKKKKK.","...KaaaK..KaaaK...","...KaaaK..KaaaK...","...KKKKK..KKKKK..."],["..KKKKKKKKKKKKKK..",".KEEEEEEECEEEEEEK.","KEAAAAAAAQAAAAAAaK","KEAAAAAAQAAAAAAAaK","KEAKKAAAQAAAAKKAaK","KEAAAKKAAQAKKAAAaK","KEAAKWKAAQAKWKAAaK","KEAAAKAAAAQAKAAAaK","KEAAAAAAAAQAAAAAaK","KEACCCAACCCCAAAAaK","KEAAAAAAAAAAAAQAaK","KEACCACCCAAACCQAaK","KEAAAAAAAAAAAAAQaK","KaaaaaaaaaaaaaaCaK",".KKKKKKKKKKKKKKKK.","...KaaaK..KaaaK...","...KKKKK..KaaaK...","..........KKKKK..."],["..KKKKKKKKKKKKKK..",".KEEEEEEECEEEEEEK.","KEAAAAAAACAAAAAAaK","KEAAAAAACAAAAAAAaK","KEAKKAAACAAAAKKAaK","KEAAAKKAACAKKAAAaK","KEAAKWKAAQAKWKAAaK","KEAAAKAAAAQAKAAAaK","KEAAAAAAAACAAAAAaK","KEACCCAACCCCAAAAaK","KEAAAAAAAAAAAACAaK","KEACCACCCAAACCCAaK","KEAAAAAAAAAAAAAQaK","KaaaaaaaaaaaaaaCaK",".KKKKKKKKKKKKKKKK.","...KaaaK..KaaaK...","...KaaaK..KaaaK...","...KKKKK..KKKKK..."]],"SCANNER_MOVE":[["....KxxK....",".....KK.....",".KKKKKKKKKK.","KUUUTTTTTTtK","KUKKKXXKKKtK",".KTTTTTTTtK.","..KTTTTTtK..","...KTTTtK...","....KTtK....",".....KK.....",".....UU.....",".....TT....."],["....KxxK....",".....KK.....",".KKKKKKKKKK.","KUUUTTTTTTtK","KUKKKKKXXKtK",".KTTTTTTTtK.","..KTTTTTtK..","...KTTTtK...","....KTtK....",".....KK.....",".....TT.....","............"],["....KxxK....",".....KK.....",".KKKKKKKKKK.","KUUUTTTTTTtK","KUKKKXXKKKtK",".KTTTTTTTtK.","..KTTTTTtK..","...KTTTtK...","....KTtK....",".....KK.....",".....UU.....",".....TT....."],["....KxxK....",".....KK.....",".KKKKKKKKKK.","KUUUTTTTTTtK","KUKXXKKKKKtK",".KTTTTTTTtK.","..KTTTTTtK..","...KTTTtK...","....KTtK....",".....KK.....",".....TT.....","............"]],"SCANNER_CHARGE":[["....KXXK....",".....KK.....",".KKKKKKKKKK.","KUUUTTTTTTtK","KUKKxXXxKKtK",".KTTTTTTTtK.","..KTTTTTtK..","...KTTTtK...","....KTtK....",".....KK.....",".....UU.....",".....TT....."],["....KZZK....",".....KK.....",".KKKKKKKKKK.","KUUUTTTTTTtK","KUKxXZZXxKtK",".KTTTTTTTtK.","..KTTTTTtK..","...KTTTtK...","....KTtK....",".....KK.....",".....TT.....","............"]],"SCANNER_FIRE":[["....KZZK....",".....KK.....",".KKKKKKKKKK.","KUUUTTTTTTtK","KUXXZZZZXXtK",".KTTTTTTTtK.","..KTTTTTtK..","...KTTTtK...","....KTtK....",".....KK.....",".....UU.....",".....TT....."]],"WORM_GAP_ANIM":[["......................","......................",".......KK...KK...KKK..","......KMMK.KMMK.KMMMK.","...K.KMNMMKMNMMKMNWWMK","..KMKKMMMMKMMMMKMMWKMK",".KMMMKKmmK.KmmKKMMMMMK","..KmK..KK...KK..KmmKK.","...K.............KKK..","......................"],["......................",".......KK.............","......KMMK..KK...KKK..","...K.KMNMMKKMMK.KMMMK.","..KMKKMMMMKMNMMKMNWWMK",".KMMMKKmmKKMMMMKMMWKMK","..KmK..KK..KmmKKMMMMMK","...K........KK..KmmKK.",".................KKK..","......................"],["......................","......................","...K...KK...KK...KKK..","..KMK.KMMK.KMMK.KMMMK.",".KMMMKMNMMKMNMMKMNWWMK","..KmKKMMMMKMMMMKMMWKMK","...K..KmmK.KmmKKMMMMMK",".......KK...KK..KmmKK.",".................KKK..","......................"],["......................","......................","............KK...KKK..","...K...KK..KMMK.KMMMK.","..KMK.KMMKKMNMMKMNWWMK",".KMMMKMNMMKMMMMKMMWKMK","..KmKKMMMMKKmmKKMMMMMK","...K..KmmK..KK..KmmKK.",".......KK........KKK..","......................"]],"WORM_ANIM":[["................","....KKKKKKKKKK..","...KMMKMMKMNMMK.","..KMMKMMKMNMWWMK",".KKMMKMMKMMMWKMK","KMKMMKMMKMMMMMMK","KMMKmmKmKMMMMKMK",".KmmKKKKKKmmmmK.","..KK......KKKK..","................"],["....KKK.........","...KMMMKKKKKKK..","..KMMMKMMKMNMMK.",".KKMMKMMKMNMWWMK","KMKMMKMMKMMMWKMK","KMMKmKMMKMMMMMMK",".KmmKKKmKMMMMKMK","..KK...KKKmmmmK.","..........KKKK..","................"],["................","..KKKKKKKKKKKK..",".KMKMMKMMKMNMMK.","KMKMMKMMKMNMWWMK","KMKMMKMMKMMMWKMK",".KKMMKMMKMMMMMMK","..KKmmKmKMMMMKMK","....KKKKKKmmmmK.","..........KKKK..","................"],["................",".......KKKKKKK..","..KKKKKMMKMNMMK.",".KMKMKMMKMNMWWMK","KMKMMKMMKMMMWKMK","KMKMMKMMKMMMMMMK",".KKMMMKmKMMMMKMK","..KKmmmKKKmmmmK.","....KKK...KKKK..","................"]],"SLIME_ANIM":[["............","............","............","....KKKK....","..KKYYOOKK..",".KYYOOOOOOK.",".KYOOOOOOOK.",".KOWKOOWKOK.",".KOKKOOKKOK.",".KOOOOOOOOK.",".KoOOOOOOoK.","..KKKKKKKK.."],["............","............","............","............","...KKKKKK...",".KKYYOOOOKK.","KYYOOOOOOOOK","KOOWKOOWKOOK","KOOKKOOKKOOK","KOOOOOOOOOOK","KooOOOOOOooK",".KKKKKKKKKK."],["............","............","............","....KKKK....","..KKYYOOKK..",".KYYOOOOOOK.",".KYOOOOOOOK.",".KOWKOOWKOK.",".KOKKOOKKOK.",".KOOOOOOOOK.",".KoOOOOOOoK.","..KKKKKKKK.."],["............","............","....KKKK....","...KYYOOK...","..KYYOOOOK..",".KYOOOOOOOK.",".KOOOOOOOOK.",".KOWKOOWKOK.",".KOKKOOKKOK.","..KOOOOOOK..","..KoOOOOoK..","...KKKKKK..."]]}};
+const P=DATA.palette,S=DATA.sprites;
+const dpr=Math.max(1,Math.round(window.devicePixelRatio||1));
+const NAMES={K:"외곽선·눈동자·바이저",W:"눈 흰자",A:"레거시 몸",a:"레거시 그림자·발",E:"레거시 하이라이트",C:"금·코드 줄",Q:"금 속 빛",
+ T:"스캐너 몸",t:"스캐너 그림자",U:"스캐너 하이라이트·분사",X:"눈·충전·발사",x:"꺼진 안테나",Z:"충전 최고조·발사 중심",M:"웜 몸",m:"웜 그림자",N:"웜 하이라이트",
+ O:"슬라임 몸",o:"슬라임 그림자",Y:"슬라임 하이라이트",R:"누수 몸",r:"누수 그림자",L:"누수 하이라이트"};
+
+function drawSprite(ctx,f,x,y,sc,flip,white){const w=f[0].length;
+ for(let j=0;j<f.length;j++){const row=f[j];for(let i=0;i<w;i++){const c=row[i];if(c===".")continue;
+  ctx.fillStyle=(white&&c!=="K")?"#FFFFFF":P[c];ctx.fillRect(x+(flip?w-1-i:i)*sc,y+j*sc,sc,sc);}}}
+function mk(w,h){const c=document.createElement("canvas");c.width=w*dpr;c.height=h*dpr;c.style.width=w+"px";c.style.height=h+"px";return c;}
+function paintZoom(c,f,sc){const ctx=c.getContext("2d"),w=f[0].length,h=f.length;ctx.setTransform(dpr,0,0,dpr,0,0);
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){ctx.fillStyle=((i+j)&1)?"#151a29":"#121624";ctx.fillRect(i*sc,j*sc,sc,sc);}
+ drawSprite(ctx,f,0,0,sc,false,false);
+ ctx.strokeStyle="rgba(255,255,255,0.07)";ctx.lineWidth=1/dpr;ctx.beginPath();
+ for(let i=0;i<=w;i++){ctx.moveTo(i*sc,0);ctx.lineTo(i*sc,h*sc);}for(let j=0;j<=h;j++){ctx.moveTo(0,j*sc);ctx.lineTo(w*sc,j*sc);}ctx.stroke();}
+function floor(g,W,H){for(let j=0;j<Math.ceil(H/48);j++)for(let i=0;i<Math.ceil(W/48);i++){g.fillStyle=((i+j)&1)?"#141A2A":"#10131D";g.fillRect(i*48,j*48,48,48);}}
+function circle(g,x,y,r,dash,col){g.save();g.strokeStyle=col;g.lineWidth=1;if(dash)g.setLineDash([3,3]);g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.stroke();g.restore();}
+
+// ---------- 레이저 (3px 격자) ----------
+const LASER={len:600,warn:0.6,fire:0.25};
+function cellsAlong(ox,oy,dx,dy,len){const out=[],seen=new Set();
+ for(let s=0;s<=len;s+=3){const cx=Math.floor((ox+dx*s)/3),cy=Math.floor((oy+dy*s)/3),k=cx+","+cy;if(!seen.has(k)){seen.add(k);out.push([cx,cy]);}}return out;}
+const off=document.createElement("canvas"),og=off.getContext("2d");
+function layer(g,cells,n,color,alpha,W,H){ // 칸마다 n×n칸 정사각형, 겹쳐도 알파가 쌓이지 않게 한 장에 그린 뒤 합성
+ if(off.width!==W*dpr||off.height!==H*dpr){off.width=W*dpr;off.height=H*dpr;}
+ og.setTransform(dpr,0,0,dpr,0,0);og.clearRect(0,0,W,H);og.fillStyle=color;const h=(n-1)/2;
+ for(const [cx,cy] of cells)og.fillRect((cx-h)*3,(cy-h)*3,n*3,n*3);
+ g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=alpha;g.drawImage(off,0,0);g.restore();}
+function drawWarn(g,ox,oy,dx,dy,t,W,H){
+ const cells=cellsAlong(ox,oy,dx,dy,LASER.len),shift=Math.floor(t/0.05);
+ const on=cells.filter((c,i)=>((i-shift)%5+5)%5<3);
+ let a=150/255; if(t>=0.45)a=(Math.floor((t-0.45)/0.05)%2===0)?1:90/255;
+ layer(g,on,1,"#FF3B5C",a,W,H);}
+function drawFire(g,ox,oy,dx,dy,t,W,H){
+ const cells=cellsAlong(ox,oy,dx,dy,LASER.len);
+ if(t<0.05){layer(g,cells,9,"#FF3B5C",50/255,W,H);layer(g,cells,7,"#FF3B5C",110/255,W,H);layer(g,cells,5,"#FF3B5C",1,W,H);layer(g,cells,3,"#FFD6DC",1,W,H);}
+ else if(t<0.18){layer(g,cells,7,"#FF3B5C",50/255,W,H);layer(g,cells,5,"#FF3B5C",110/255,W,H);layer(g,cells,3,"#FF3B5C",1,W,H);layer(g,cells,1,"#FFD6DC",1,W,H);}
+ else {layer(g,cells,1,"#FF3B5C",Math.max(0,1-(t-0.18)/0.07),W,H);}
+ if(t<0.1){const cx=Math.floor(ox/3),cy=Math.floor(oy/3);layer(g,[[cx,cy],[cx-1,cy],[cx+1,cy],[cx,cy-1],[cx,cy+1]],1,"#FFD6DC",1,W,H);}}
+
+// ---------- 장면 ----------
+const W=960,H=480,sc=document.getElementById("scene");sc.width=W*dpr;sc.height=H*dpr;sc.style.width=W+"px";sc.style.height=H+"px";const g=sc.getContext("2d");
+const KIND={
+ legacy:{anim:"LEGACY_ANIM",dt:0.25,r:18,prop:false,speed:35},
+ slime:{anim:"SLIME_ANIM",dt:0.15,r:10,prop:false,speed:70},
+ scanner:{anim:"SCANNER_MOVE",dt:0.15,r:9,prop:true,speed:0}};
+let uid=0;const mobs=[];
+function add(k,x,y,ph){mobs.push({k,x,y,x0:x,y0:y,uid:uid++,ph:ph||0});}
+add("legacy",150,110);add("legacy",820,380);add("legacy",250,400);
+add("slime",700,90);add("slime",120,250);add("slime",600,420);add("slime",360,70);
+add("scanner",170,300,0);add("scanner",800,160,2);
+const player={x:480,y:240};
+const opt={hb:true,play:true,speed:1,hitUntil:0};let t=0;
+document.getElementById("hb").onchange=e=>opt.hb=e.target.checked;
+const pb=document.getElementById("play");pb.onclick=()=>{opt.play=!opt.play;pb.textContent=opt.play?"일시정지":"재생";pb.classList.toggle("on",opt.play);};
+const sb=document.getElementById("slow");sb.onclick=()=>{opt.speed=opt.speed===1?0.25:1;sb.classList.toggle("on",opt.speed!==1);};
+document.getElementById("hit").onclick=()=>opt.hitUntil=t+0.48;
+function scanState(m){const c=(t+m.ph)%4;if(c<3.15)return["move",c];if(c<3.75)return["charge",c-3.15];return["fire",c-3.75];}
+function step(dt){
+ player.x=480+50*Math.cos(t*Math.PI*0.5);player.y=240+50*Math.sin(t*Math.PI*0.5);
+ for(const m of mobs){const K=KIND[m.k];if(!K.speed)continue;const dx=player.x-m.x,dy=player.y-m.y,d=Math.hypot(dx,dy);
+  if(d<60){m.x=m.x0;m.y=m.y0;continue;}m.x+=dx/d*K.speed*0.35*dt;m.y+=dy/d*K.speed*0.35*dt;}
+ for(const m of mobs){if(m.k!=="scanner")continue;const [st,lt]=scanState(m);
+  if(st==="charge"&&!m.aim){const ex=m.x,ey=m.y-4.5,dx=player.x-ex,dy=player.y-ey,d=Math.hypot(dx,dy);m.aim=[dx/d,dy/d];}
+  if(st==="move")m.aim=null;}
+}
+function frameOf(m){const K=KIND[m.k];
+ if(m.k==="scanner"){const [st,lt]=scanState(m);
+  if(st==="charge")return S.SCANNER_CHARGE[Math.floor(lt/0.1)%2];if(st==="fire")return S.SCANNER_FIRE[0];}
+ const a=S[K.anim];return a[(Math.floor(t/K.dt)+m.uid)%a.length];}
+function render(){
+ g.setTransform(dpr,0,0,dpr,0,0);floor(g,W,H);const white=t<opt.hitUntil;
+ const ents=[...mobs.map(m=>({y:m.y,m})),{y:player.y,p:1}].sort((a,b)=>a.y-b.y);
+ for(const e of ents){
+  if(e.p){g.fillStyle="#5BE38A";g.beginPath();g.arc(player.x,player.y,12,0,Math.PI*2);g.fill();if(opt.hb)circle(g,player.x,player.y,12,false,"rgba(255,255,255,.85)");continue;}
+  const m=e.m,K=KIND[m.k],fr=frameOf(m),w=fr[0].length*3,h=fr.length*3;
+  const sx=Math.round((m.x-w/2)/3)*3,sy=Math.round((m.y-h/2)/3)*3;
+  drawSprite(g,fr,sx,sy,3,m.x>player.x,white);
+  if(opt.hb)circle(g,m.x,m.y,K.r,K.prop,K.prop?"rgba(255,230,140,.9)":"rgba(255,255,255,.85)");}
+ for(const m of mobs){if(m.k!=="scanner"||!m.aim)continue;const [st,lt]=scanState(m),ox=m.x,oy=m.y-4.5;
+  if(st==="charge")drawWarn(g,ox,oy,m.aim[0],m.aim[1],lt,W,H);else if(st==="fire")drawFire(g,ox,oy,m.aim[0],m.aim[1],lt,W,H);}
+ g.fillStyle="rgba(230,232,239,.55)";g.font="12px 'Noto Sans KR',sans-serif";g.fillText("타일 48 px",6,16);
+ if(opt.speed!==1)g.fillText("×0.25",6,32);
+}
+
+// ---------- 레이저 단계 ----------
+const STEPS=[["예고","0.20초","warn",0.20],["예고 깜빡임","0.50초","warn",0.50],["발사 섬광","0.03초","fire",0.03],["발사","0.10초","fire",0.10],["사라짐","0.21초","fire",0.21]];
+{const LW=200,LH=40,box=document.getElementById("laserSteps");
+ STEPS.forEach((st,i)=>{const tc=document.createElement("canvas");tc.width=LW*dpr;tc.height=LH*dpr;const tg=tc.getContext("2d");tg.setTransform(dpr,0,0,dpr,0,0);
+  tg.fillStyle="#10131D";tg.fillRect(0,0,LW,LH);const keep=LASER.len;LASER.len=LW-30;
+  if(st[2]==="warn")drawWarn(tg,15,LH/2,1,0,st[3],LW,LH);else drawFire(tg,15,LH/2,1,0,st[3],LW,LH);LASER.len=keep;
+  const big=mk(LW*2,LH*2);const bg=big.getContext("2d");bg.imageSmoothingEnabled=false;bg.drawImage(tc,0,0,big.width,big.height);big.classList.add("anim");
+  const d=document.createElement("div");d.className="fr";const cp=document.createElement("div");cp.className="cap";cp.textContent=(i+1)+". "+st[0]+" "+st[1];d.append(big,cp);box.appendChild(d);});
+ const rows=[["예고","0~0.6초","굵기 1칸(3 px) 점선, 3칸 켜고 2칸 끔, #FF3B5C. 무늬가 0.05초마다 1칸씩 레이저 방향으로 흐름. 0~0.45초 알파 150, 0.45~0.6초 0.05초마다 알파 255/90 깜빡임"],
+  ["발사 섬광","0~0.05초","몸 5칸(15 px) #FF3B5C, 중심 3칸(9 px) #FFD6DC, 글로우 7칸 알파 110·9칸 알파 50. 눈 위치에 #FFD6DC 십자(1칸×5) 0~0.1초"],
+  ["발사","0.05~0.18초","몸 3칸(9 px) #FF3B5C, 중심 1칸(3 px) #FFD6DC, 글로우 5칸 알파 110·7칸 알파 50"],
+  ["사라짐","0.18~0.25초","몸 1칸(3 px) #FF3B5C만, 알파 255 → 0으로 직선 감소. 글로우·중심 없음"]];
+ const tb=document.getElementById("ltab");rows.forEach(r=>{const tr=document.createElement("tr");r.forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td);});tb.appendChild(tr);});}
+
+// ---------- 적별 프레임 ----------
+const live=[];
+function section(title,meta,desc,groups,letters,host){
+ const sec=document.createElement("section");sec.className="band";
+ const hd=document.createElement("div");hd.className="ehead";hd.innerHTML="<h2></h2><span class='mono dim'></span><span class='dim'></span>";
+ hd.children[0].textContent=title;hd.children[1].textContent=meta;hd.children[2].textContent=desc;sec.appendChild(hd);
+ for(const gr of groups){
+  if(gr.title){const s=document.createElement("div");s.className="sub";s.textContent=gr.title;sec.appendChild(s);}
+  const strip=document.createElement("div");strip.className="strip";const fr=S[gr.key];
+  const a=document.createElement("div");a.className="fr live";const ac=mk(fr[0][0].length*8,fr[0].length*8);ac.classList.add("anim");
+  const cap=document.createElement("div");cap.className="cap";a.append(ac,cap);strip.appendChild(a);live.push({fr,dt:gr.dt,c:ac,cap,labels:gr.labels,last:-1});
+  fr.forEach((f,i)=>{const d=document.createElement("div");d.className="fr";const c=mk(f[0].length*8,f.length*8);paintZoom(c,f,8);
+   const cp=document.createElement("div");cp.className="cap";cp.textContent=(i+1)+". "+gr.labels[i];d.append(c,cp);strip.appendChild(d);});
+  sec.appendChild(strip);}
+ if(letters){const pal=document.createElement("div");pal.className="pal";
+  for(const ch of letters){const s=document.createElement("span");s.innerHTML="<i class='sw'></i><b class='mono'></b> <span class='mono dim'></span>";
+   s.querySelector("i").style.background=P[ch];s.querySelector("b").textContent=ch;s.querySelector(".dim").textContent=P[ch]+" "+NAMES[ch];pal.appendChild(s);}
+  sec.appendChild(pal);}
+ host.appendChild(sec);}
+const host=document.getElementById("enemies");
+section("레거시 코드","LEGACY_ANIM · 격자 18×18 · 화면 54×54 px · 0.25초/프레임 · 충돌 r18 (GDD)","몸 0~14행 고정. 금 속 빛과 발만 바뀌는 느린 걸음.",
+ [{key:"LEGACY_ANIM",dt:0.25,labels:["LEGACY_0 오른발 듦","LEGACY_1 두 발","LEGACY_2 왼발 듦·빛 최대","LEGACY_3 두 발"]}],"KWAaECQ",host);
+section("스캐너 봇","SCANNER_* · 격자 12×12 · 화면 36×36 px · 충돌 제안 r9","삼각형 몸·바이저 고정. 눈·안테나·분사만 바뀐다.",
+ [{title:"이동 (0.15초씩 반복, 눈이 훑음)",key:"SCANNER_MOVE",dt:0.15,labels:["MOVE_0 가운데","MOVE_1 오른쪽","MOVE_2 가운데","MOVE_3 왼쪽"]},
+  {title:"레이저 예고 0.6초 (0.1초씩 번갈아)",key:"SCANNER_CHARGE",dt:0.1,labels:["CHARGE_0","CHARGE_1"]},
+  {title:"레이저 발사 0.25초 (고정)",key:"SCANNER_FIRE",dt:1,labels:["FIRE_0"]}],"KTtUXxZ",host);
+
+// ---------- 웜 비교 ----------
+{const ws=document.getElementById("wormstrips");
+ section("","","",[{title:"기존 WORM_ANIM 16×10 (handoff-01)",key:"WORM_ANIM",dt:0.1,labels:["WORM_0","WORM_1","WORM_2","WORM_3"]},
+  {title:"마디 1칸 띄움 WORM_GAP_ANIM 22×10",key:"WORM_GAP_ANIM",dt:0.1,labels:["WORM_GAP_0","WORM_GAP_1","WORM_GAP_2","WORM_GAP_3"]}],"KWMmN",ws);
+ ws.querySelector("section").style.padding="16px 0 0";ws.querySelector("section").style.borderTop="0";}
+const CW=720,CH=192,wc=document.getElementById("wormcmp");wc.width=CW*dpr;wc.height=CH*dpr;wc.style.width=CW+"px";wc.style.height=CH+"px";const wg=wc.getContext("2d");
+function renderWorm(){wg.setTransform(dpr,0,0,dpr,0,0);floor(wg,CW,CH);
+ [["WORM_ANIM",48],["WORM_GAP_ANIM",144]].forEach(([k,y])=>{const a=S[k];
+  for(let i=0;i<5;i++){const x=96+i*120,f=a[(Math.floor(t/0.1)+i)%4],w=f[0].length*3,h=f.length*3,flip=i>=3;
+   drawSprite(wg,f,Math.round((x-w/2)/3)*3,Math.round((y-h/2)/3)*3,3,flip,false);if(opt.hb)circle(wg,x,y,10,false,"rgba(255,255,255,.85)");}
+  wg.fillStyle="rgba(230,232,239,.6)";wg.font="12px 'Noto Sans KR',sans-serif";wg.fillText(k==="WORM_ANIM"?"기존 16×10":"1칸 띄움 22×10",6,y-30);});
+ wg.fillStyle="#5BE38A";wg.beginPath();wg.arc(672,96,12,0,Math.PI*2);wg.fill();}
+
+let prev=performance.now();
+function loop(now){const dt=Math.max(0,Math.min(0.05,(now-prev)/1000))*opt.speed;prev=now;if(opt.play){t+=dt;step(dt);}render();renderWorm();
+ for(const L of live){const n=Math.floor(t/L.dt)%L.fr.length;if(n!==L.last){paintZoom(L.c,L.fr[n],8);L.last=n;}L.cap.textContent="재생 중 · "+(n+1)+"/"+L.fr.length+" "+L.labels[n];}
+ requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+}
+</script>
+</body></html>

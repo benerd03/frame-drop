@@ -152,7 +152,7 @@ function render(){
   const n=Math.floor(t/L.e.dt)%L.e.order.length;L.cap.textContent=`재생 중 · ${n+1}/${L.e.order.length} ${L.e.labels[n]}`;}
 }
 let prev=performance.now();
-function loop(now){const dt=Math.min(0.05,(now-prev)/1000);prev=now;if(opt.play){t+=dt;step(dt);}render();requestAnimationFrame(loop);}
+function loop(now){const dt=Math.max(0,Math.min(0.05,(now-prev)/1000));prev=now;if(opt.play){t+=dt;step(dt);}render();requestAnimationFrame(loop);}
 requestAnimationFrame(loop);
 }
 </script>
